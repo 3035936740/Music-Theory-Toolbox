@@ -47,6 +47,14 @@
 - 许可：[CC-BY-3.0.txt](CC-BY-3.0.txt)，逐字保存 [sfzinstruments/SalamanderGrandPiano 的 LICENSE](https://github.com/sfzinstruments/SalamanderGrandPiano/blob/master/LICENSE)，即 CC BY 3.0 Unported。该仓库的 SFZ 重映射作者为 kinwie；本项目引用它的许可和录音说明，没有使用其 SFZ 映射文件。
 - 范围：`resources/piano/*.mp3`。原 MP3 文件未修改；运行时音频引擎裁剪起始静音、截取音长，并用 `playbackRate` 移调。这里的音色许可不因下载自 Tone.js 而变成 Tone.js 程序代码的许可。
 
+## 鼓组采样
+
+<!-- ref:virtuosity-drums -->
+
+- 作品：Virtuosity Drums。Versilian Studios 与 Karoryfer Samples 制作，Austin McMahon 演奏。许可为 [CC0 1.0](CC0-1.0.txt)，见[上游许可声明](https://github.com/sfzinstruments/virtuosity_drums/blob/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/LICENSE)。
+- 来源：[Virtuosity Drums 的 `Samples/mid/` 目录](https://github.com/sfzinstruments/virtuosity_drums/tree/9f04cf9a734527edfbb0a4eee1f674e45bbf71bc/Samples/mid)。底鼓来自 `kick/mid_kick_snon_vl4_rr1.flac`，军鼓来自 `snare/mid_snare_center_vl10.flac`，闭合踩镲来自 `hh/mid_hh_closed_vl3_rr1.flac`。
+- 本项目缩短起始静音和尾音，调整峰值并转成 44.1 kHz 单声道 PCM WAV，存放于 `resources/drums/`。
+
 ## musictheory.net 课程
 
 - 作者：musictheory.net, LLC；来源：[Cadences](https://www.musictheory.net/lessons/55)，courtesy of [musictheory.net](https://www.musictheory.net)。

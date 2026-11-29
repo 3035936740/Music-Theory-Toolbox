@@ -19,6 +19,9 @@ export function referenceLicense(reference) {
   if (reference.license === 'CC BY-SA 4.0') return {
     label: reference.license, file: 'CC-BY-SA-4.0.txt',
   };
+  if (reference.license === 'CC0 1.0') return {
+    label: reference.license, file: 'CC0-1.0.txt',
+  };
   if (reference.license === 'CC BY 3.0') return {
     label: reference.license, file: 'CC-BY-3.0.txt',
   };

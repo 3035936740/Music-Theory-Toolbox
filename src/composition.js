@@ -224,14 +224,29 @@ export function buildComposition(settings={}) {
   return {settings:cfg,beats,sections,bars,events,duration:bars.length*beats,warnings};
 }
 
-const pattern=(id,name,meter,cells,groups,description='',subdivision=8)=>({id,name,meter,cells:cells.split(''),groups,description,subdivision});
-export const RHYTHMS = [
-  pattern('quarters','均匀四拍','4/4','X0x0x0x0',[2,2,2,2],'每拍起音 第一拍较强 第三拍次强'),
+const pattern=(id,name,meter,cells,groups,description='',subdivision=8)=>
+  ({id,name,meter,cells:cells.split(''),groups,description,subdivision});
+const drumPattern=(id,name,meter,drums,groups,description,subdivision=8,swing=0)=>({
+  id,name,meter,groups,description,subdivision,swing,
+  drums:Object.fromEntries(Object.entries(drums).map(([instrument,cells])=>[instrument,cells.split('')])),
+});
+const groupedHits=groups=>groups.map((length,index)=>(index===0?'X':'x')+'0'.repeat(length-1)).join('');
+const sonThree='X00x00x0', sonTwo='00x0x000', bossaTwo='00x00x00';
+// ref:omt-pb-drumbeats
+const fourBeatDrums={kick:'X000X000',snare:'00X000X0',hat:'xxxxxxxx'};
+const waltzDrums={kick:'X00000',snare:'00x0x0',hat:'xxxxxx'};
+
+const melodyRhythms = [
+  // ref:omt2e-simple-meter
+  pattern('quarters','均匀四拍','4/4','X0x0>0x0',[2,2,2,2],'四个四分音符拍，听强、弱、次强、弱'),
+  pattern('cut-time','二二拍（Alla breve）','2/2','X000x000',[4,4],'同样是一小节八个八分音符，改数两个二分音符大拍'),
   pattern('long-third','第三拍延长','4/4','X0x0x--0',[2,2,2,2],'第三拍延长到第四拍前半'),
   pattern('waltz','三拍','3/4','X0x0x0',[2,2,2],'强 弱 弱'),
   pattern('five23','2 + 3','5/4','X0x0X0x0x0',[4,6]),
   pattern('five32','3 + 2','5/4','X0x0x0X0x0',[6,4]),
   pattern('sync','切分','4/4','X00x-x00',[2,2,2,2],'弱位起音 延续越过强拍'),
+  // ref:omt-pb-pop-rhythm
+  pattern('anticipation','抢拍（提前起音）','4/4','X000000x--00x000',[8,8],'第一小节第 4 拍的 & 提前起音，连过下一小节的第 1 拍'),
   pattern('seven223','2 + 2 + 3','7/8','XxXxXxx',[2,2,3]),
   pattern('seven232','2 + 3 + 2','7/8','XxXxxXx',[2,3,2]),
   pattern('seven322','3 + 2 + 2','7/8','XxxXxXx',[3,2,2]),
@@ -239,30 +254,115 @@ export const RHYTHMS = [
   pattern('backbeat','反拍重音','4/4','x0X0x0X0',[2,2,2,2]),
   pattern('offbeat','弱位起音','4/4','0x0x0x0x',[2,2,2,2]),
   pattern('tresillo','Tresillo 3 + 3 + 2','4/4','X00x00x0',[3,3,2]),
+  pattern('tresillo-fast','Tresillo 十六分版','4/4',groupedHits([3,3,2,3,3,2]),[3,3,2,3,3,2],'同一 3 + 3 + 2 压到半小节，一小节重复两遍',16),
+  // ref:cohn-funky-rhythms
+  pattern('tresillo-extended','Double Tresillo · 3+3+3+3+2+2','4/4',groupedHits([3,3,3,3,2,2]),[3,3,3,3,2,2],'将 Tresillo 扩展为四组 3 接两组 2，每格十六分音符',16),
+  pattern('tresillo-extended-long-end','Double Tresillo · 3+3+3+3+4','4/4',groupedHits([3,3,3,3,4]),[3,3,3,3,4],'末尾的两组 2 合成一组 4，少一次起音',16),
   pattern('habanera','Habanera','4/4','X00xx0x0',[4,4]),
   pattern('dotted','附点节奏','4/4','X--xX--x',[4,4]),
   pattern('sixteenth','十六分律动','4/4','X0xx00x0X0xx00x0',[4,4,4,4],'每格十六分音符',16),
-  pattern('six','复二拍','6/8','XxxXxx',[3,3]),
+  // ref:omt2e-compound-meter
+  pattern('six','复二拍','6/8','XxxXxx',[3,3],'每小节两大拍，每拍三个八分音符，数 1–2–3、2–2–3'),
   pattern('six-sparse','6/8 疏密交替','6/8','X--Xxx',[3,3]),
   pattern('nine','复三拍','9/8','XxxXxxXxx',[3,3,3]),
   pattern('twelve','复四拍','12/8','XxxXxxXxxXxx',[3,3,3,3]),
-  pattern('two','进行曲','2/4','X0x0',[2,2]),
+  pattern('two','进行曲','2/4','X0x0',[2,2],'每小节两个四分音符拍，循环听强、弱、强、弱'),
   pattern('three-eight','快速三拍','3/8','Xxx',[3]),
   pattern('five-eight','不对称 2 + 3','5/8','XxXxx',[2,3]),
   pattern('eleven','3 + 3 + 3 + 2','11/8','XxxXxxXxxXx',[3,3,3,2]),
   pattern('hemiola','3/4 赫米奥拉','3/4','X--X--',[3,3],'三拍中形成两个附点四分脉冲'),
-  pattern('clave32','Son Clave 3-2 两小节','4/4','X00x00x000x0x000',[8,8],'两小节一循环'),
-  pattern('clave23','Son Clave 2-3 两小节','4/4','00x0x000X00x00x0',[8,8],'两小节一循环')
+  // ref:ups-son-clave ref:vurkac-bossa-clave
+  pattern('clave32','Son Clave 3–2','4/4',sonThree+sonTwo,[8,8],'先三击后两击，两小节一循环'),
+  pattern('clave23','Son Clave 2–3','4/4',sonTwo+sonThree,[8,8],'交换两小节的顺序，先两击后三击'),
+  pattern('clave32-fast','Son Clave 3–2 十六分版','4/4',sonThree+sonTwo,[8,8],'同一击点间距比例压缩到一小节',16),
+  pattern('clave23-fast','Son Clave 2–3 十六分版','4/4',sonTwo+sonThree,[8,8],'先两击后三击，整组压缩到一小节',16),
+  pattern('bossa32','Bossa Clave 3–2','4/4',sonThree+bossaTwo,[8,8],'与 Son Clave 3–2 比较，两击侧的第二击晚一个八分音符'),
+  pattern('bossa23','Bossa Clave 2–3','4/4',bossaTwo+sonThree,[8,8],'交换两小节，先奏两击侧，再奏三击侧'),
 ];
-export function rhythmEvents(cells,subdivision=8,swing=0) {
+
+// Clave 等击点固定的节奏用同一个音色串起整条节奏线。
+const snareRhythms=new Set(['clave32','clave23','clave32-fast','clave23-fast','bossa32','bossa23',
+  'tresillo','tresillo-fast','tresillo-extended','tresillo-extended-long-end','habanera']);
+
+function drumArrangement({cells,...pattern}) {
+  const drums={kick:cells.map(()=> '0'),hat:cells.map(()=> '0'),snare:cells.map(()=> '0')};
+  const [numerator,denominator]=pattern.meter.split('/').map(Number);
+  const subdivisions=pattern.subdivision/denominator*(denominator===8 && numerator>=6 && numerator%3===0?3:1);
+  const snareOnly=snareRhythms.has(pattern.id);
+  cells.forEach((cell,step)=>{
+    if(cell==='0'||cell==='-') return;
+    let instrument;
+    if(snareOnly) instrument='snare';
+    else if(pattern.id==='backbeat') instrument=cell==='X'?'snare':'kick';
+    else if(cell==='X'||cell==='>') instrument='kick';
+    else instrument=subdivisions>1 && step%subdivisions===0?'snare':'hat';
+    drums[instrument][step]=cell;
+  });
+  return {...pattern,id:`drums-${pattern.id}`,sourceId:pattern.id,drums,hasTies:cells.includes('-')};
+}
+
+export const RHYTHMS = [
+  ...melodyRhythms,
+  ...melodyRhythms.map(drumArrangement),
+  drumPattern('four-beat-drums','四拍鼓组 · 直拍','4/4',fourBeatDrums,[2,2,2,2],'底鼓在 1、3，军鼓在 2、4，踩镲走均匀八分'),
+  drumPattern('four-bar-fill','四拍鼓组 · 四小节加花','4/4',{
+    kick:fourBeatDrums.kick.repeat(4),
+    hat:fourBeatDrums.hat.repeat(3)+'xxxx0000',
+    snare:fourBeatDrums.snare.repeat(3)+'00X0xxxX',
+  },Array(16).fill(2),'前三小节维持直拍，第 4 小节后半把八分音符交给军鼓加花'),
+  drumPattern('waltz-drums','华尔兹鼓组 · 直拍','3/4',waltzDrums,[2,2,2],'底鼓带出第一拍，后两拍轻点军鼓'),
+  drumPattern('march-drums','二拍进行曲','2/4',{kick:'X000',snare:'00X0',hat:'xxxx'},[2,2],'底鼓划出强拍，军鼓回答弱拍'),
+  drumPattern('compound-drums','六八拍鼓组','6/8',{kick:'X00000',snare:'000X00',hat:'XxxXxx'},[3,3],'一小节两大拍，踩镲把每大拍平分为三格'),
+  // ref:omt-pb-drumbeats
+  drumPattern('four-on-floor','Four on the Floor','4/4',{kick:'X0X0X0X0',snare:'00X000X0',hat:'0x0x0x0x'},[2,2,2,2],
+    '底鼓四拍都打，军鼓在第 2、4 拍，踩镲填每拍的反拍'),
+  drumPattern('dembow','Dembow','4/4',{kick:'X000X000X000X000',snare:'000X00X0000X00X0',hat:'x0x0x0x0x0x0x0x0'},[4,4,4,4],
+    '底鼓走四拍，军鼓在第 1、3 拍的 a 和第 2、4 拍的 &，形成反复的切分',16),
+  // ref:omt2e-swing ref:omt-pb-drumbeats
+  drumPattern('shuffle','Shuffle · 四拍','4/4',fourBeatDrums,[2,2,2,2],'同一套鼓点，八分音符按 2:1 长短摆动',8,1/3),
+  drumPattern('shuffle-waltz','Shuffle · 三拍','3/4',waltzDrums,[2,2,2],'保留三拍重音，把直拍华尔兹的八分音符摆成 2:1',8,1/3),
+  drumPattern('half-time-shuffle','Half-Time Shuffle','4/4',{kick:'X0000x000x00',snare:'0x00x0X000x0',hat:'x0xx0xx0xx0x'},[3,3,3,3],
+    '踩镲打每拍三连音的首末两格，军鼓重击在第 3 拍，其余轻击是幽灵音',12),
+  // ref:splice-jersey-kick
+  drumPattern('jersey-club','Jersey Club · 五记底鼓','4/4',{kick:'X000X000X00X00X0',snare:'0000x0000000x000',hat:'x0x0x0x0x0x0x0x0'},[4,4,3,3,2],
+    '重点听底鼓：第 1、2 拍各一击，后半小节是十六分音符的 3 + 3 + 2',16),
+];
+
+export function rhythmTracks(pattern) {
+  return pattern.drums ? ['kick','hat','snare'].map(instrument=>[instrument,pattern.drums[instrument]]) : [['pulse',pattern.cells]];
+}
+
+export function rhythmBarSize({meter,subdivision}) {
+  const [numerator,denominator]=meter.split('/').map(Number);
+  return numerator*subdivision/denominator;
+}
+
+export function resizeDrumPattern(pattern,bars) {
+  const length=rhythmBarSize(pattern)*bars;
+  const drums=Object.fromEntries(rhythmTracks(pattern).map(([instrument,cells])=>[
+    instrument,Array.from({length},(_,step)=>cells[step%cells.length]),
+  ]));
+  const groups=[];
+  for(let step=0;step<length;) {
+    const size=Math.min(pattern.groups[groups.length%pattern.groups.length],length-step);
+    groups.push(size);
+    step+=size;
+  }
+  return {...pattern,drums,groups};
+}
+
+export function rhythmEvents(cells,subdivision=8,swing=0,instrument='pulse',barSize=cells.length) {
   const step=4/subdivision,events=[];
+  const shiftAt=i=>(i%barSize)%2?swing*step:0;
   cells.forEach((cell,i)=>{
-    if(cell!=='x' && cell!=='X') return;
+    if(!['x','X','>'].includes(cell)) return;
     let end=i+1;
     while(cells[end]==='-') end++;
-    const shift=i%2?swing*step:0;
-    const endShift=end<cells.length && end%2?swing*step:0;
-    events.push({beat:i*step+shift,duration:Math.max(.04,(end-i)*step+endShift-shift-.025),midi:cell==='X'?76:72,velocity:cell==='X'?.75:.38,track:'rhythm',step:i});
+    const shift=shiftAt(i);
+    const endShift=shiftAt(end);
+    const velocity=cell==='X'?.75:cell==='>'?.56:instrument==='snare'?.2:.38;
+    events.push({beat:i*step+shift,duration:Math.max(.04,(end-i)*step+endShift-shift-.025),midi:cell==='x'?72:76,velocity,track:'rhythm',step:i,
+      ...(instrument==='pulse'?{}:{instrument})});
   });
   return events;
 }

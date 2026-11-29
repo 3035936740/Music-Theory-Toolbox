@@ -28,6 +28,15 @@
 .compose-warning {color:var(--theme-accent);font-size:12px;line-height:1.7}
 .rhythm-editor {margin:22px;padding:22px;border:1px solid var(--theme-line);border-radius: var(--r-md)}.rhythm-heading {display:flex;gap:15px;align-items:baseline;justify-content:space-between;font-size:20px;font-weight:600}.rhythm-heading span {font-size:12px;font-weight:400}.rhythm-editor p {font-size:12px;color:var(--theme-muted);line-height:1.8}
 .rhythm-grid {display:grid;grid-template-columns:repeat(var(--steps),minmax(34px,1fr));overflow-x:auto;gap:5px;padding:14px 0}
+.rhythm-grid-drums {grid-template-columns:max-content repeat(var(--steps),minmax(34px,1fr))}
+.rhythm-lane {position:sticky;left:0;z-index:1;display:flex;align-items:center;padding:0 8px;background:var(--theme-panel);color:var(--theme-muted);font-size:12px;font-weight:600}
+.rhythm-mode,.rhythm-bar-controls,.rhythm-feel {display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 22px}
+.rhythm-bar-controls[hidden] {display:none}
+.rhythm-feel p {flex-basis:100%;margin:0;color:var(--theme-muted);font-size:13px;line-height:1.65}
+.rhythm-feel-steps {flex:0 1 100%;max-width:380px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.rhythm-feel-steps .rhythm-cell {min-width:0;padding:5px 0!important;border-radius:var(--r-sm);font-size:12px}
+#panel-rhythm .rhythm-mode button[aria-pressed="true"] {border-color:var(--theme-accent);color:var(--theme-accent);font-weight:600}
+.rhythm-cell.is-playing small {color:inherit}
 .rhythm-cell {display:flex;flex-direction:column;align-items:center;gap:12px;min-width:34px;padding:12px 4px!important;background:var(--theme-panel)!important;color:var(--theme-text)!important;border:1px solid var(--theme-line)!important;box-shadow:none!important}
 .rhythm-cell small {font-size:11px;color:var(--theme-muted)}.rhythm-cell strong {font:22px var(--font-display);font-weight:400}.rhythm-cell.group-start {border-left:3px solid var(--theme-accent)!important}.rhythm-cell[data-value="X"] {background:var(--theme-panel-raised,var(--theme-bg))!important}.rhythm-cell[data-value="0"] strong {opacity:.4}
 .rhythm-custom {display:flex;align-items:end;gap:12px;padding:22px;flex-wrap:wrap}.rhythm-custom .compose-field {min-width:120px}

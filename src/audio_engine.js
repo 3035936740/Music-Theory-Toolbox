@@ -303,6 +303,78 @@ function createSimpleTone(ctx, freq, time, duration, peakGain = 0.12) {
   return createPianoTone(ctx, freq, time, duration, velocity);
 }
 
+const PERCUSSION = {
+  kick: { tail: 0.21, level: 1.0, pitch: [148, 48] },
+  snare: { tail: 0.15, level: 0.92, filter: ['bandpass', 1800] },
+  hat: { tail: 0.065, level: 0.35, filter: ['highpass', 7400] },
+};
+const percussionNoise = new WeakMap();
+const percussionSamples = new WeakMap();
+
+// ref:virtuosity-drums
+function percussionBuffer(ctx, instrument) {
+  if (!percussionSamples.has(ctx)) percussionSamples.set(ctx, new Map());
+  const samples = percussionSamples.get(ctx);
+  if (!samples.has(instrument)) {
+    samples.set(instrument, null);
+    fetch(new URL(`../resources/drums/${instrument}.wav`, import.meta.url))
+      .then((response) => {
+        if (!response.ok) throw new Error(response.status);
+        return response.arrayBuffer();
+      })
+      .then((bytes) => ctx.decodeAudioData(bytes))
+      .then((buffer) => samples.set(instrument, buffer))
+      .catch(() => {}); // 后续击点继续使用合成音
+  }
+  return samples.get(instrument);
+}
+
+export function createPercussionTone(ctx, instrument, time) {
+  const buffer = percussionBuffer(ctx, instrument);
+  const output = ctx.createGain();
+  if (buffer) {
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(output);
+    trackSource(source);
+    source.onended = () => { source.disconnect(); output.disconnect(); };
+    source.start(time);
+    return output;
+  }
+
+  const { tail, level, pitch, filter } = PERCUSSION[instrument];
+  output.gain.setValueAtTime(level, time);
+  output.gain.exponentialRampToValueAtTime(0.001, time + tail);
+  let source;
+  let shaping;
+  if (pitch) {
+    source = ctx.createOscillator();
+    source.frequency.setValueAtTime(pitch[0], time);
+    source.frequency.exponentialRampToValueAtTime(pitch[1], time + tail * 0.45);
+    source.connect(output);
+  } else {
+    if (!percussionNoise.has(ctx)) {
+      const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.16), ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      percussionNoise.set(ctx, buffer);
+    }
+    source = ctx.createBufferSource();
+    source.buffer = percussionNoise.get(ctx);
+    shaping = ctx.createBiquadFilter();
+    shaping.type = filter[0];
+    shaping.frequency.value = filter[1];
+    shaping.Q.value = 0.7;
+    source.connect(shaping);
+    shaping.connect(output);
+  }
+  trackSource(source);
+  source.onended = () => { source.disconnect(); shaping?.disconnect(); output.disconnect(); };
+  source.start(time);
+  source.stop(time + tail);
+  return output;
+}
+
 /**
  * 简单的混响效果
  */

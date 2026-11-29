@@ -1,7 +1,7 @@
 import { midiName } from './classical_voicing.js?v=20261004-w7';
 import { initAppShell } from "./app_shell.js?v=20261009-audio1";
 import { noteToFrequency, noteToSemitoneValue, semitoneToFreq, semitoneToMidi, resolveRootOctave, chordNotesToFrequencies } from "./note_frequency.js?v=20261002-split";
-import { getAudioContext, interruptPlayback, interruptIfActive, connectOutput, suppressQueued, playChord, createHeldPianoVoice, createPianoTone, createSimpleTone } from "./audio_engine.js?v=20261009-audio1";
+import { getAudioContext, interruptPlayback, interruptIfActive, connectOutput, suppressQueued, playChord, createHeldPianoVoice, createPianoTone, createPercussionTone, createSimpleTone } from "./audio_engine.js?v=20261009-audio1";
 import { parsePitch } from "./pitch_spelling.js";
 import { mountSubPages } from "./sub_pages.js?v=20261003-u2";
 import { NESTED_TOOL_ROUTES, toolboxNavigationFeature } from './micro_tool_routes.js?v=20261008-beginner2';
@@ -43,7 +43,7 @@ function loadingNote() {
   box.appendChild(text);
   return box;
 }
-const load_composition_ui = () => import("./composition_ui.js?v=20261003-c4");
+const load_composition_ui = () => import("./composition_ui.js?v=20261129-rhythm2");
 const mountComposition = lazy(load_composition_ui, 'mountComposition');
 const mountRhythm = lazy(load_composition_ui, 'mountRhythm');
 const load_microtonal_ui = () => import("./microtonal_ui.js?v=20261008-micro-views1");
@@ -446,11 +446,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const schedule = () => {
         while (index < sorted.length && start + sorted[index].beat * seconds < ctx.currentTime + .15) {
           const event = sorted[index++], time = start + event.beat * seconds;
-          const tone = createPianoTone(ctx, 440 * 2 ** ((event.midi-69)/12), time, event.duration * seconds);
+          const tone = event.instrument
+            ? createPercussionTone(ctx, event.instrument, time)
+            : createPianoTone(ctx, 440 * 2 ** ((event.midi-69)/12), time, event.duration * seconds);
           const gain = ctx.createGain(); gain.gain.value = event.velocity;
-          tone.connect(gain); connectOutput(gain);
+          tone.connect(gain); connectOutput(gain, { wet: !event.instrument });
           const marker = event.bar ?? event.step;
-          if (marker !== lastMarker) {
+          if (marker !== undefined && marker !== lastMarker) {
             lastMarker = marker;
             compositionMarks.push(setTimeout(() => highlight(event), Math.max(0,(time-ctx.currentTime)*1000)));
           }

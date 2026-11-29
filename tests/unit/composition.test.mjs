@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scoreTrack} from '../../src/composition_score.js';
-import {buildComposition,FORMS,CADENCES,MODULATIONS,RHYTHMS,rhythmEvents,NOTES,findPivot,chordAt,arpeggioMidi} from '../../src/composition.js';
+import {rhythmName} from '../../src/composition_i18n.js';
+import {buildComposition,FORMS,CADENCES,MODULATIONS,RHYTHMS,rhythmEvents,rhythmTracks,rhythmBarSize,resizeDrumPattern,NOTES,findPivot,chordAt,arpeggioMidi} from '../../src/composition.js';
 test('3/4 arpeggios repeat 135 twice and notation uses the same six notes',()=>{
   const m=buildComposition({meter:'3/4',form:'single'});
   const notes=m.events.filter(e=>e.bar===0&&e.track==='melody').map(e=>e.midi);
@@ -74,15 +75,82 @@ test('fade lowers actual note velocity and adds loop repetitions',()=>{
 });
 test('presets fill whole bars and ties become sustained notes',()=>{
   for(const p of RHYTHMS) {
-    const [n,d]=p.meter.split('/').map(Number);
-    assert.equal((p.cells.length*4/p.subdivision)%(n*4/d),0,p.id);
-    assert.equal(p.groups.reduce((a,b)=>a+b,0),p.cells.length,p.id);
-    const events=rhythmEvents(p.cells,p.subdivision,.33);
-    assert.ok(events.every(e=>e.beat+e.duration<=p.cells.length*4/p.subdivision));
+    const barSize=rhythmBarSize(p);
+    for(const [voice,cells] of rhythmTracks(p)) {
+      assert.equal(cells.length%barSize,0,p.id);
+      assert.equal(p.groups.reduce((a,b)=>a+b,0),cells.length,p.id);
+      const events=rhythmEvents(cells,p.subdivision,p.swing,voice,barSize);
+      assert.ok(events.every(e=>e.beat+e.duration<=cells.length*4/p.subdivision));
+      assert.ok(events.every(e=>e.instrument===(voice==='pulse'?undefined:voice)));
+    }
   }
   assert.equal(rhythmEvents(['X','-','-','0']).length,1);
   assert.equal(rhythmEvents(['X','-','-','0'])[0].duration,1.475);
   assert.equal(rhythmEvents(['-','0','-']).length,0);
+});
+
+const rhythm=id=>RHYTHMS.find(pattern=>pattern.id===id);
+test('every melody preset has a three-track drum arrangement with the same onsets and accents',()=>{
+  const melody=RHYTHMS.filter(p=>p.cells);
+  const arrangements=RHYTHMS.filter(p=>p.sourceId);
+  assert.deepEqual(arrangements.map(p=>p.sourceId),melody.map(p=>p.id));
+  for(const p of melody) {
+    const drums=arrangements.find(d=>d.sourceId===p.id);
+    assert.equal(drums.meter,p.meter,p.id);
+    assert.equal(drums.subdivision,p.subdivision,p.id);
+    assert.deepEqual(drums.groups,p.groups,p.id);
+    assert.deepEqual(rhythmTracks(drums).map(([voice])=>voice),['kick','hat','snare'],p.id);
+    for(const lang of ['zh','en','ja']) assert.equal(rhythmName(drums,lang),rhythmName(p,lang),p.id);
+    const hits=rhythmTracks(drums)
+      .flatMap(([voice,cells])=>rhythmEvents(cells,drums.subdivision,0,voice).map(e=>[e.step,cells[e.step]]))
+      .sort(([a],[b])=>a-b);
+    const expected=rhythmEvents(p.cells,p.subdivision).map(e=>[e.step,p.cells[e.step]]);
+    assert.deepEqual(hits,expected,p.id);
+  }
+  assert.equal(rhythm('drums-backbeat').drums.snare.join(''),'00X000X0');
+  assert.deepEqual(rhythm('drums-bossa32').drums.snare.map((cell,step)=>cell!=='0'?step:-1).filter(step=>step>=0),[0,3,6,10,13]);
+});
+
+test('straight and shuffle share downbeat onsets and separate sounded offbeats',()=>{
+  const waltz=rhythm('waltz').cells;
+  const onsets=(cells,swing)=>rhythmEvents(cells,8,swing).map(e=>e.beat);
+  assert.deepEqual(onsets(waltz,0),onsets(waltz,1/3));
+  assert.deepEqual(onsets(rhythm('eighths').cells,0).slice(0,3),[0,1/2,1]);
+  assert.deepEqual(onsets(rhythm('eighths').cells,1/3).slice(0,3),[0,2/3,1]);
+  assert.deepEqual(onsets(rhythm('eighths').cells,.5).slice(0,3),[0,3/4,1]);
+  assert.equal(rhythmEvents(Array(14).fill('x'),8,1/3,'hat',7)[7].beat,3.5);
+});
+
+test('clave and dance presets preserve independent lane onsets',()=>{
+  const steps=(p,cells=p.cells)=>rhythmEvents(cells,p.subdivision).map(e=>e.step);
+  assert.deepEqual(steps(rhythm('clave32')),[0,3,6,10,12]);
+  assert.deepEqual(steps(rhythm('clave23-fast')),[2,4,8,11,14]);
+  assert.deepEqual(steps(rhythm('bossa32')),[0,3,6,10,13]);
+  assert.deepEqual(steps(rhythm('bossa23')),[2,5,8,11,14]);
+  const jersey=rhythm('jersey-club');
+  assert.deepEqual(steps(jersey,jersey.drums.kick),[0,4,8,11,14]);
+  const shuffle=rhythm('half-time-shuffle');
+  assert.deepEqual(steps(shuffle,shuffle.drums.hat),[0,2,3,5,6,8,9,11]);
+  const snare=rhythmEvents(shuffle.drums.snare,shuffle.subdivision,0,'snare');
+  assert.deepEqual(snare.filter(e=>e.velocity>=.7).map(e=>e.beat),[2]);
+  assert.ok(snare.some(e=>e.velocity<.25));
+});
+
+test('resizing drum patterns preserves edits and matching lane boundaries through sixteen bars',()=>{
+  const original=rhythm('jersey-club');
+  const two=resizeDrumPattern(original,2);
+  two.drums.hat[18]='X';
+  for(const bars of [2,4,8,16]) {
+    const longer=resizeDrumPattern(two,bars);
+    assert.equal(longer.groups.reduce((total,group)=>total+group,0),bars*16);
+    for(const [voice,cells] of rhythmTracks(longer)) {
+      assert.equal(cells.length,bars*16);
+      assert.deepEqual(cells.slice(0,32),two.drums[voice]);
+    }
+    assert.equal(longer.drums.hat[18],'X');
+    if(bars>2) assert.equal(longer.drums.hat[50],'X');
+  }
+  assert.deepEqual(resizeDrumPattern(two,1).drums,original.drums);
 });
 test('minor K64 has both suspensions resolve into dominant chord tones',()=>{
   const m=buildComposition({form:'single',mode:'minor',bass:'parallel'});

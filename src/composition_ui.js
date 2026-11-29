@@ -1,7 +1,7 @@
 // 曲式结构（作曲）与节奏型两个面板的界面；生成逻辑见 composition.js，三语文字见 composition_i18n.js，谱面见 composition_score.js
-import { FORMS, CADENCES, MODULATIONS, NOTES, RHYTHMS, buildComposition, rhythmEvents, keyLabel } from './composition.js?v=20261003-c3';
+import { FORMS, CADENCES, MODULATIONS, NOTES, RHYTHMS, buildComposition, rhythmTracks, rhythmEvents, rhythmBarSize, resizeDrumPattern, keyLabel } from './composition.js?v=20261129-rhythm2';
 import { mountCompositionScore } from './composition_score.js';
-import { COMPOSE_TEXT, formName, cadenceName, modulationName, rhythmName, rhythmDescription, translatePhrase } from './composition_i18n.js?v=20261003-c2';
+import { COMPOSE_TEXT, formName, cadenceName, modulationName, rhythmName, rhythmDescription, translatePhrase } from './composition_i18n.js?v=20261129-rhythm2';
 
 const LANG = () => (['zh', 'ja', 'en'].includes(window.__lang) ? window.__lang : 'en');
 const T = () => COMPOSE_TEXT[LANG()];
@@ -51,7 +51,7 @@ function saveFile(name, body, type = 'application/json') {
  * 播放控制条：速度、播放、停止、状态
  * @param {() => { events, duration }} getData 当前要播放的事件
  * @param {(index: number) => void} paint 播放到第几小节 / 第几格时高亮（-1 = 清除）
- * @returns {Function} stop；stop.playData(data) 播放指定的数据（比如只放一段）
+ * @returns {Function} stop；stop.playData(data, paint) 可为指定片段设置单独的高亮
  */
 function transport(host, audio, getData, paint = () => {}) {
   const row = el('div', 'compose-transport');
@@ -65,13 +65,15 @@ function transport(host, audio, getData, paint = () => {}) {
   const status = el('span', 'compose-play-status', T().ready);
   status.setAttribute('role', 'status');
   let finish = null;
+  let activePaint = paint;
   const stop = () => {
     audio.stop();
     clearTimeout(finish);
-    paint(-1);
+    activePaint(-1);
+    activePaint = paint;
     status.textContent = T().stopped;
   };
-  const play = (data = getData()) => {
+  const play = (data = getData(), paintRun = paint) => {
     stop();
     const bpm = Math.max(40, Math.min(240, Number(tempo.value) || 96));
     tempo.value = bpm;
@@ -79,11 +81,13 @@ function transport(host, audio, getData, paint = () => {}) {
       status.textContent = T().allRests;
       return;
     }
-    audio.play(data.events, bpm, data.duration, (event) => paint(event.bar ?? event.step));
+    activePaint = paintRun;
+    audio.play(data.events, bpm, data.duration, (event) => paintRun(event.bar ?? event.step));
     status.textContent = T().playing;
     finish = setTimeout(() => {
       status.textContent = T().done;
-      paint(-1);
+      paintRun(-1);
+      activePaint = paint;
     }, (data.duration * 60000) / bpm + 150);
   };
   row.append(label, button(T().play, () => play(), 'compose-primary'), button(T().stop, stop), status);
@@ -306,73 +310,178 @@ export function mountComposition(host, audio) {
 export function mountRhythm(host, audio) {
   const t = T();
   const lang = LANG();
-  let current = { ...RHYTHMS[0], cells: [...RHYTHMS[0].cells] };
-  let swing = 0;
+  const copyPattern = (p) => p.drums
+    ? { ...p, drums: Object.fromEntries(rhythmTracks(p).map(([track, cells]) => [track, [...cells]])) }
+    : { ...p, cells: [...p.cells] };
+  const melodyDemo = RHYTHMS.find((p) => p.id === 'eighths');
+  const drumDemo = RHYTHMS.find((p) => p.id === 'four-beat-drums');
+  const states = {
+    melody: { pattern: copyPattern(RHYTHMS[0]), swing: 0, filter: 'all', bar: 0 },
+    drums: { pattern: copyPattern(drumDemo), swing: 0, filter: 'all', bar: 0 },
+  };
+  let state = states.melody;
   let loops = 4;
+  const mode = el('div', 'rhythm-mode');
+  const modeButtons = Object.entries(states).map(([key, next]) => button(t.rhythmModes[key], () => {
+    if (state === next) return;
+    stop();
+    state = next;
+    render();
+  }));
+  mode.append(...modeButtons);
+  host.append(mode);
   const controls = el('div', 'compose-controls');
-  const meter = select(t.meterFilter, { all: t.allMeters, ...Object.fromEntries([...new Set(RHYTHMS.map((p) => p.meter))].map((m) => [m, m])) }, 'all');
-  const groove = select(t.swing, { 0: t.straight, 0.33: t.swing21, 0.5: t.swing31 }, '0');
+  const meter = select(t.meterFilter, {}, 'all');
+  const groove = select(t.swing, { 0: t.straight, [1/3]: t.swing21, 0.5: t.swing31 }, '0');
   const repeat = select(t.loops, { 1: '1', 2: '2', 4: '4', 8: '8', 16: '16' }, 4);
   controls.append(meter.wrap, groove.wrap, repeat.wrap);
   host.append(controls);
+  const feel = el('div', 'rhythm-feel');
+  const demoGrid = el('div', 'rhythm-feel-steps');
+  demoGrid.setAttribute('role', 'group');
+  demoGrid.setAttribute('aria-label', t.swingDemo);
+  const demoSteps = melodyDemo.cells.map((_, i) => el('span', 'rhythm-cell', i % 2 ? '&' : String(i / 2 + 1)));
+  demoGrid.append(...demoSteps);
+  feel.append(
+    el('p', '', t.swingHelp),
+    button(t.listenStraight, () => compare(0)),
+    button(t.listenShuffle, () => compare(1/3)),
+    button(t.listenHardSwing, () => compare(0.5)),
+    demoGrid,
+  );
+  host.append(feel);
+  const barControls = el('div', 'rhythm-bar-controls');
+  const bars = select(t.patternBars, { 1: '1', 2: '2', 4: '4', 8: '8', 16: '16' }, '1');
+  const editBar = select(t.editBar, {}, '1');
+  barControls.append(bars.wrap, editBar.wrap);
+  host.append(barControls);
   const editor = el('section', 'rhythm-editor');
   host.append(editor);
 
-  let stop = () => {};
-  stop = transport(
+  const patternLength = (pattern) => rhythmTracks(pattern)[0][1].length;
+  const barCount = () => patternLength(state.pattern) / rhythmBarSize(state.pattern);
+  const presets = () => RHYTHMS.filter((p) => Boolean(p.drums) === Boolean(state.pattern.drums));
+  const canSwing = (p) => p.subdivision !== 12 && !/^(6|9|12)\/8$/.test(p.meter);
+  function playbackData(pattern, swing, repeats) {
+    const size = rhythmBarSize(pattern);
+    const one = rhythmTracks(pattern).flatMap(([instrument, cells]) => rhythmEvents(cells, pattern.subdivision, swing, instrument, size));
+    const length = patternLength(pattern) * 4 / pattern.subdivision;
+    const events = Array.from({ length: repeats }, (_, i) => one.map((event) => ({ ...event, beat: event.beat + i * length }))).flat();
+    return { duration: length * repeats, events };
+  }
+  function compare(swing) {
+    const data = playbackData(state.pattern.drums ? drumDemo : melodyDemo, swing, 2);
+    stop.playData(data, (step) => demoSteps.forEach((cell, i) => {
+      cell.classList.toggle('is-playing', i === step);
+      cell.setAttribute('aria-current', i === step ? 'step' : 'false');
+    }));
+  }
+  const stop = transport(
     host,
     audio,
-    () => {
-      const one = rhythmEvents(current.cells, current.subdivision, swing);
-      const duration = (current.cells.length * 4) / current.subdivision;
-      return { duration: duration * loops, events: Array.from({ length: loops }, (_, i) => one.map((e) => ({ ...e, beat: e.beat + i * duration }))).flat() };
+    () => playbackData(state.pattern, canSwing(state.pattern) ? state.swing : 0, loops),
+    (step) => {
+      if (state.pattern.drums && step >= 0) {
+        const bar = Math.floor(step / rhythmBarSize(state.pattern));
+        if (bar !== state.bar) {
+          state.bar = bar;
+          editBar.input.value = String(bar + 1);
+          renderEditor();
+        }
+      }
+      editor.querySelectorAll('[data-step]').forEach((n) => n.classList.toggle('is-playing', Number(n.dataset.step) === step));
     },
-    (step) => editor.querySelectorAll('[data-step]').forEach((n) => n.classList.toggle('is-playing', Number(n.dataset.step) === step)),
   );
+  meter.input.onchange = () => {
+    state.filter = meter.input.value;
+    renderPresets();
+  };
   groove.input.onchange = () => {
     stop();
-    swing = Number(groove.input.value);
+    state.swing = Number(groove.input.value);
   };
   repeat.input.onchange = () => {
     stop();
     loops = Number(repeat.input.value);
   };
+  bars.input.onchange = () => {
+    stop();
+    const length = Number(bars.input.value);
+    state.pattern = resizeDrumPattern(state.pattern, length);
+    state.bar = Math.min(state.bar, length - 1);
+    renderBars();
+    renderEditor();
+  };
+  editBar.input.onchange = () => {
+    stop();
+    state.bar = Number(editBar.input.value) - 1;
+    renderEditor();
+  };
 
   // 自己写一个节奏型：选拍号和格子大小，从全休止开始点
   const custom = el('div', 'rhythm-custom');
-  const customMeter = select(t.sandboxMeter, { '2/4': '2/4', '3/4': '3/4', '4/4': '4/4', '5/4': '5/4', '6/4': '6/4', '3/8': '3/8', '5/8': '5/8', '6/8': '6/8', '7/8': '7/8', '9/8': '9/8', '11/8': '11/8', '12/8': '12/8' }, '7/8');
+  const customMeter = select(t.sandboxMeter, { '2/2': '2/2', '2/4': '2/4', '3/4': '3/4', '4/4': '4/4', '5/4': '5/4', '6/4': '6/4', '3/8': '3/8', '5/8': '5/8', '6/8': '6/8', '7/8': '7/8', '9/8': '9/8', '11/8': '11/8', '12/8': '12/8' }, '7/8');
   const subdivision = select(t.cell, { 8: '1/8', 16: '1/16' }, 8);
   custom.append(
     customMeter.wrap,
     subdivision.wrap,
     button(t.newPattern, () => {
       stop();
-      const [n, d] = customMeter.input.value.split('/').map(Number);
-      const sub = Number(subdivision.input.value);
-      current = { id: 'custom', name: t.customName, meter: customMeter.input.value, subdivision: sub, groups: [(n * sub) / d], cells: Array((n * sub) / d).fill('0'), description: t.customHint };
-      renderEditor();
-      renderPresets();
+      const pattern = { id: 'custom', name: t.customName, meter: customMeter.input.value, subdivision: Number(subdivision.input.value), description: t.customHint };
+      const size = rhythmBarSize(pattern);
+      pattern.groups = [size];
+      if (state.pattern.drums) {
+        pattern.drums = { kick: Array(size).fill('0'), hat: Array(size).fill('0'), snare: Array(size).fill('0') };
+        state.pattern = resizeDrumPattern(pattern, barCount());
+      } else {
+        pattern.cells = Array(size).fill('0');
+        state.pattern = pattern;
+      }
+      state.swing = 0;
+      state.bar = 0;
+      render();
     }),
     button(t.clearCells, () => {
       stop();
-      current.cells.fill('0');
+      rhythmTracks(state.pattern).forEach(([, cells]) => cells.fill('0'));
       renderEditor();
     }),
-    button(t.exportRhythm, () => saveFile('rhythm-pattern.json', JSON.stringify({ ...current, swing, loops }, null, 2))),
+    button(t.exportRhythm, () => saveFile('rhythm-pattern.json', JSON.stringify({ ...state.pattern, swing: canSwing(state.pattern) ? state.swing : 0, loops }, null, 2))),
   );
   host.append(custom);
   const grid = el('div', 'rhythm-library');
   host.append(grid);
-  meter.input.onchange = renderPresets;
+
+  function setOptions(input, items, value) {
+    input.replaceChildren(...items.map(([key, label]) => {
+      const option = el('option', '', label);
+      option.value = key;
+      return option;
+    }));
+    input.value = value;
+  }
+
+  function renderBars() {
+    barControls.hidden = !state.pattern.drums;
+    if (barControls.hidden) return;
+    bars.input.value = String(barCount());
+    setOptions(editBar.input, Array.from({ length: barCount() }, (_, i) => [i + 1, i + 1]), state.bar + 1);
+  }
 
   function renderEditor() {
+    const current = state.pattern;
     editor.replaceChildren();
+    const tracks = rhythmTracks(current);
+    groove.input.disabled = !canSwing(current);
     const heading = el('div', 'rhythm-heading');
     heading.append(el('div', '', `${current.meter} ${current.id === 'custom' ? current.name : rhythmName(current, lang)}`), el('span', '', t.perCell(current.subdivision)));
     editor.append(heading);
-    editor.append(el('p', '', (current.id === 'custom' ? current.description : rhythmDescription(current, lang)) || t.groupHint));
-    const steps = el('div', 'rhythm-grid');
-    steps.style.setProperty('--steps', current.cells.length);
+    const description = rhythmDescription(current, lang);
+    editor.append(el('p', '', (current.hasTies ? t.drumTie : description) || t.groupHint));
+    const steps = el('div', current.drums ? 'rhythm-grid rhythm-grid-drums' : 'rhythm-grid');
+    const width = current.drums ? rhythmBarSize(current) : patternLength(current);
+    const start = state.bar * width;
+    steps.style.setProperty('--steps', width);
     // 每组的第一格加分组线
     const boundaries = new Set([0]);
     let sum = 0;
@@ -380,49 +489,84 @@ export function mountRhythm(host, audio) {
       sum += n;
       boundaries.add(sum);
     });
-    current.cells.forEach((value, i) => {
-      // 点一下循环：休止 0 → 起音 x → 重音 X → 延长 -
-      const b = button('', () => {
-        stop();
-        const symbols = ['0', 'x', 'X', '-'];
-        current.cells[i] = symbols[(symbols.indexOf(current.cells[i]) + 1) % 4];
-        renderEditor();
-        editor.querySelector(`[data-step="${i}"]`)?.focus();
+    const [numerator, denominator] = current.meter.split('/').map(Number);
+    const compound = denominator === 8 && numerator >= 6 && numerator % 3 === 0;
+    const cellsPerBeat = current.subdivision / denominator * (compound ? 3 : 1);
+    const beatsPerBar = compound ? numerator / 3 : numerator;
+    const subdivisions = { 2: ['&'], 4: ['e', '&', 'a'] };
+    const symbols = current.drums ? ['0', 'x', 'X', '>'] : ['0', 'x', 'X', '-', '>'];
+    const labels = { X: t.accent, x: t.onset, '>': t.secondaryAccent, '-': t.tie, 0: t.rest };
+    tracks.forEach(([instrument, cells], trackIndex) => {
+      const lane = current.drums ? t.drumNames[instrument] : '';
+      if (lane) steps.append(el('span', 'rhythm-lane', lane));
+      cells.slice(start, start + width).forEach((value, index) => {
+        const i = start + index;
+        const b = button('', () => {
+          stop();
+          cells[i] = symbols[(symbols.indexOf(value) + 1) % symbols.length];
+          const scrollLeft = steps.scrollLeft;
+          renderEditor();
+          const grid = editor.querySelector('.rhythm-grid');
+          grid.scrollLeft = scrollLeft;
+          grid.querySelector(`[data-track="${instrument}"][data-step="${i}"]`)?.focus({ preventScroll: true });
+        }, `rhythm-cell ${boundaries.has(i) ? 'group-start' : ''}`);
+        b.dataset.track = instrument;
+        b.dataset.step = i;
+        b.dataset.value = value;
+        b.setAttribute('aria-label', [lane, t.cellAria(index + 1, labels[value])].filter(Boolean).join(' · '));
+        if (trackIndex === 0) {
+          const withinBeat = i % cellsPerBeat;
+          const count = withinBeat ? subdivisions[cellsPerBeat]?.[withinBeat - 1] ?? '·' : String(Math.floor(i / cellsPerBeat) % beatsPerBar + 1);
+          b.append(el('small', '', count));
+        }
+        b.append(el('strong', '', value));
+        steps.append(b);
       });
-      b.className = `rhythm-cell ${boundaries.has(i) ? 'group-start' : ''}`;
-      b.dataset.step = i;
-      b.dataset.value = value;
-      b.setAttribute('aria-label', t.cellAria(i + 1, value === 'X' ? t.accent : value === 'x' ? t.onset : value === '-' ? t.tie : t.rest));
-      // 格子上方的数拍：拍头写拍号，其余写 & 或 e & a
-      const [numerator, denominator] = current.meter.split('/').map(Number);
-      const beat = (i * denominator) / current.subdivision;
-      const count = Number.isInteger(beat) ? String((beat % numerator) + 1) : current.subdivision / denominator === 2 ? '&' : ['e', '&', 'a'][(i % 4) - 1];
-      b.append(el('small', '', count), el('strong', '', value));
-      steps.append(b);
     });
     editor.append(steps);
     // 延长号前面没有音（第一格或跟在休止后面）
-    const orphan = current.cells.some((c, i) => c === '-' && (i === 0 || current.cells[i - 1] === '0'));
-    editor.append(el('p', 'rhythm-legend', t.legend));
+    const orphan = current.cells?.some((c, i) => c === '-' && (i === 0 || current.cells[i - 1] === '0'));
+    editor.append(el('p', 'rhythm-legend', current.drums ? t.drumLegend : t.legend));
+    if (current.drums) editor.append(el('p', '', t.drumHelp));
     if (orphan) editor.append(el('p', 'compose-warning', t.orphan));
   }
 
   function renderPresets() {
     grid.replaceChildren();
-    RHYTHMS.filter((p) => meter.input.value === 'all' || p.meter === meter.input.value).forEach((p) => {
+    presets().filter((p) => state.filter === 'all' || p.meter === state.filter).forEach((p) => {
       const card = button('', () => {
         stop();
-        current = { ...p, cells: [...p.cells], groups: [...p.groups] };
-        renderEditor();
-        renderPresets();
+        state.pattern = copyPattern(p);
+        state.swing = p.swing ?? 0;
+        state.bar = 0;
+        render();
       }, 'rhythm-preset');
-      card.setAttribute('aria-pressed', String(current.id === p.id));
-      card.append(el('small', '', `${p.meter} / 1/${p.subdivision}`), el('strong', '', rhythmName(p, lang)), el('code', '', p.cells.join(' ')));
+      card.dataset.rhythm = p.id;
+      card.setAttribute('aria-pressed', String(state.pattern.id === p.id));
+      const size = rhythmBarSize(p);
+      const count = patternLength(p) / size;
+      const tracks = rhythmTracks(p);
+      const preview = p.drums ? Array.from({ length: size }, (_, step) => {
+        const hits = tracks.map(([, cells]) => cells[step]);
+        return ['X', '>', 'x'].find((symbol) => hits.includes(symbol)) ?? '0';
+      }) : p.cells;
+      const details = [p.meter, t.perCell(p.subdivision)];
+      if (count > 1) details.push(t.barCount(count));
+      card.append(el('small', '', details.join(' · ')), el('strong', '', rhythmName(p, lang)), el('code', '', preview.join(' ')));
       grid.append(card);
     });
   }
 
-  renderEditor();
-  renderPresets();
+  function render() {
+    modeButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(state === Object.values(states)[i])));
+    const meters = [...new Set(presets().map((p) => p.meter))];
+    setOptions(meter.input, [['all', t.allMeters], ...meters.map((m) => [m, m])], state.filter);
+    groove.input.value = String(state.swing);
+    renderBars();
+    renderEditor();
+    renderPresets();
+  }
+
+  render();
   return stop;
 }
