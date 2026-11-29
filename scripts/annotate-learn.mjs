@@ -3,11 +3,14 @@
 // 用法：node scripts/annotate-learn.mjs（之后再跑 node scripts/sync-references.mjs 更新 README）
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const contentFiles = readdirSync(root).filter((f) => /^learn_(units|branches)_[a-z]+\.js$/.test(f)).sort();
-const managed = [...contentFiles, 'learn_generators.js'];
+const contentFiles = readdirSync(join(root, 'src'))
+  .filter((f) => /^learn_(units|branches)_[a-z]+\.js$/.test(f))
+  .sort()
+  .map((file) => posix.join('src', file));
+const managed = [...contentFiles, 'src/learn_generators.js'];
 const cardsOf = (mod) => (mod.UNITS ? mod.UNITS.flatMap((u) => [u.cards, ...(u.branch || []).map((level) => level.cards)].flat()) : Object.values(mod.BRANCHES || {}).flat().flatMap((level) => level.cards));
 
 for (const file of contentFiles) {
@@ -32,12 +35,13 @@ for (const file of contentFiles) {
 const refsByFile = Object.fromEntries(managed.map((file) => [file, new Set([...readFileSync(join(root, file), 'utf8').matchAll(/ref:([a-z0-9-]+)/g)].map((m) => m[1]))]));
 
 // references.js：受管文件按实际引用增删；不再含 ref:<id> 的 learn_content.js 移除
-const refPath = join(root, 'references.js');
+const refPath = join(root, 'src', 'references.js');
 let refText = readFileSync(refPath, 'utf8');
-const contentText = readFileSync(join(root, 'learn_content.js'), 'utf8');
+const contentFile = 'src/learn_content.js';
+const contentText = readFileSync(join(root, contentFile), 'utf8');
 refText = refText.replace(/id: '([a-z0-9.-]+)',([\s\S]*?)usedIn: \[([^\]]*)\]/g, (whole, id, middle, list) => {
   let used = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]);
-  used = used.filter((f) => !managed.includes(f) && !(f === 'learn_content.js' && !contentText.includes(`ref:${id}`)));
+  used = used.filter((f) => !managed.includes(f) && !(f === contentFile && !contentText.includes(`ref:${id}`)));
   managed.forEach((f) => { if (refsByFile[f].has(id)) used.push(f); });
   return `id: '${id}',${middle}usedIn: [${used.map((f) => `'${f}'`).join(', ')}]`;
 });

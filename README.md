@@ -37,9 +37,9 @@ Music Theory Toolbox is a lightweight, high-performance web tool for musicians, 
 
 * **Zero Dependencies**: Built with pure Vanilla JS (ES6+), CSS3, and HTML5. No heavy frameworks, no build steps—just speed.
 * **Modular Design**:
-* `jazz_compass.js`: The core mathematical engine for music theory.
-* `script.js`: Handles reactive UI and dynamic DOM rendering.
-* `lang.js`: A robust i18n system supporting **English, Chinese (Simplified), and Japanese**.
+* `src/jazz_compass.js`: The core mathematical engine for music theory.
+* `src/script.js`: Handles reactive UI and dynamic DOM rendering.
+* `src/lang.js`: A robust i18n system supporting **English, Chinese (Simplified), and Japanese**.
 
 ## Quick Start
 
@@ -75,7 +75,7 @@ When opened over **https** or **http://localhost**, the toolbox registers a serv
 
 ### Testing
 
-`npm test` runs the logic tests (Node 18+, no dependencies). Browser-level checks are not part of the suite.
+`npm test` runs the logic tests (Node 18+, no dependencies). Browser integration tests live in `tests/browser/`.
 
 Theory Quest also has 17 side quests (支线大关卡) beside their parent units (cadences 2, meter 2, dictation, modes 2, pentatonic harmony, voice-leading rules, schemas 1–2, Rule of the Octave, chord symbols vs Roman numerals, motif development, phrase structure 2, sequences and distant modulation, canon, blues 2, reharmonization, turnarounds). A side quest opens after its parent unit is completely cleared (main level, advanced 1–4 and the mixed test); it does not count toward the main route or the normal final (44 main + 6 advanced questions), but the EX final (45 advanced incl. side quests + 5 main) requires all of them. Each of the six chapters ends with a chapter test (20 random questions: 18 main + 2 advanced, no side quests; opens after the chapter's main levels) and an EX chapter test (30: 25 advanced incl. the chapter's side quests + 5 main; opens after every level of the chapter, its side quests and the chapter test). On the map the chapter test ends each chapter's path and the trail continues from it to the next chapter's first level (the last chapter leads to the final); the EX chapter test hangs beside it as a branch, like a side quest. The four exams look different: chapter test = rounded square in the chapter colour with a dashed ring and a flag; EX chapter test = the same square in a deeper shade with a white inner ring, a solid outer ring, a slowly turning medal-like toothed edge and a summit icon; final = large gold circle with a trophy; EX final = the largest, deeper gold with the same rings and toothed edge and a crown.
 
@@ -89,13 +89,13 @@ Five editable composition labs have Chinese, Japanese and English interfaces and
 * **Spectral harmony**: construct partials from a fundamental, edit amplitudes and cent offsets, morph toward an inharmonic model and inspect exact Hz and 12-EDO deviations; approximate each component to the nearest semitone, quarter-tone or sixth-tone (as Grisey did for instruments) and list the difference tones of adjacent components. Click empty plot space to add a frequency component, or enter an exact ratio such as `3/2` with an amplitude and cent offset. Tap an existing component, or focus it and press Enter / Space, to audition its exact frequency with a live marker. Hold a stem for 0.6 seconds (or use Delete / Backspace) to remove it; removal can be undone, and an empty plot can be refilled. Separate playback includes all current audible components, including additions, in ascending actual frequency order.
 * **Microtonal harmony**: design two ratio chords with a movable second root, compare just intonation against one N-EDO grid, and inspect quantization errors and retained common frequencies; each chord lists its adjacent intervals with ratio, cents and prime limit (new preset: neutral triads in 24-EDO).
 
-Each of the five Side-A lessons (and Side-B B6-1, B6-2, B6-4, B6-9, B6-10 with their extensions) now opens with a sourced background guide — definitions, names, history, key works and debates (planing types and chromatic mediants; bitonality vs polychords, the Petrushka chord and the octatonic debate; free atonality, cells and the Kostka–Payne procedures; the origins of spectral music, additive instrumental synthesis and process; Partch’s limits, 7- and 11-limit thirds and the neutral third) — with matching questions in the main and advanced levels and in Side-B challenges (`modern_harmony_concepts.js`).
+Each of the five Side-A lessons (and Side-B B6-1, B6-2, B6-4, B6-9, B6-10 with their extensions) now opens with a sourced background guide — definitions, names, history, key works and debates (planing types and chromatic mediants; bitonality vs polychords, the Petrushka chord and the octatonic debate; free atonality, cells and the Kostka–Payne procedures; the origins of spectral music, additive instrumental synthesis and process; Partch’s limits, 7- and 11-limit thirds and the neutral third) — with matching questions in the main and advanced levels and in Side-B challenges (`src/modern_harmony_concepts.js`).
 
 Spectral and tuning playback synthesizes exact-frequency sine waves through the shared volume control. Playback highlights follow the current parameters; editing, switching tools or pressing Stop / Esc cancels queued sounds. Draft settings are retained locally and can be shared through a parameter link. Tables and timelines scroll within the tool on small screens. All examples are original; conceptual sources and their license status are recorded below and in **Licenses/**.
 
 ### Theory Quest bosses
 
-Sixteen boss fights with six characters sit on the Side-A map: **Mimi** (chapter 1), **Sever** (chapter 2 — a midpoint fight after §8 “close and open position”, which must be beaten before §9 “cadences” opens, and a chapter fight before the chapter test), **Noa** (chapter 3), **Jaz** (chapter 4 — midpoint after §8 “chord–scale”, gating §9 “modes of melodic minor”, plus a chapter fight), **Araya** (chapter 5) and **Zero** (chapter 6, the final boss). Every regular boss has an EX branch. A regular boss opens after the main levels of its stretch; its EX opens after beating it and clearing every advanced level (1–4 and the mixed test) and side quest in that stretch. Chapter bosses stand before the chapter test, which opens only after the boss is beaten. Each fight is 15 questions on the story curve Q1–4 probe, Q5–9 clash, Q10 turn (phase two), Q11–14 climax, Q15 finisher; each fight has its own 15 newly written questions built around one mistaken belief, shown on the intro screen. In regular fights the boss holds the belief (Mimi: “the basics are obvious at a glance”; Sever: “labels plus rules derive everything”, then “one correct analysis”; Noa: “feeling needs no theory”; Jaz: “more notes is more advanced”; Zero: “replaceable rules are meaningless”), argues it in each question’s line, and the question itself is the counter-example; at Q10 the belief trips up, and by Q15 it is taken apart. In every EX fight, and in both of Araya’s fights, the belief is the player’s own: EX bosses probe whether you have pushed the regular fight’s lesson to the opposite extreme (“familiar means mastered”, “a label is the object”, “anything goes”, “knowing the name is enough”, “only guide tones matter”, “simpler is better”, “chosen rules may contradict”), and Araya questions the assumption that 12-TET and major/minor are music itself, then that many systems means no standards. Every question only uses theory already taught on Side A and cites its sources (`learn_boss_questions.js`). A regular boss corrects one mistaken belief about music; its EX guards against over-correcting into the opposite belief. Right answers light one of 15 recognition cells — there is no hit animation and no fighting rhetoric; the boss nods, comments or stays stubborn, and misses bring a remark plus the explanation (no re-queue). Every line exists in several colloquial versions (intros, each question, endings per star, upgrades), picked at random; endings are spoken line by line, each line switching the sprite’s expression. Clicking the boss makes them talk; poking too often on an unanswered question makes them accidentally blurt out the answer — a leaked question lights no recognition cell and does not count toward stars, and the ending says how many were leaked. Sever and Jaz remember your midpoint result; every character greets you differently once you have beaten them elsewhere (and again after an EX or three-star win). EX fights open in the phase-two sprite on a deeper stage. Beaten bosses occasionally cameo (5% by default; adjustable 0–100% in debug mode) on level, chapter-test, final and review result screens or after a wrong answer — any boss you have beaten, including the current chapter’s, and never the same character twice in a row when another is available; what they say is about that very level — three lines per character for every level (main, advanced 1–4, mixed test), different across the six levels of a unit, voiced through a large per-character pool of phrasings so the same opener rarely repeats. Rematches can skip the intro, and the ending’s dialogue speed (slow / normal / fast / show all) is remembered. Sprites switch with a paper flip (a 360° turn that swaps the image edge-on), bob gently and jelly-bounce when clicked; each character has its own motion style and chapter-themed sounds. Data: `learn_bosses.js`; dialogue: `learn_boss_lines.js`; gates: `learn_boss_gates.js`; UI: `learn_boss_ui.js`, `boss_sprite.js`; sprites: `resources/boss/` (WebP converted from the 800 × 800 RGBA PNG source at 600 × 600, full canvas, anchor 0.5 / 0.95, about 3.8 MB in total, plus 192 × 192 thumbnails for the map; identical source pictures such as default / idle switch without a flip).
+Sixteen boss fights with six characters sit on the Side-A map: **Mimi** (chapter 1), **Sever** (chapter 2 — a midpoint fight after §8 “close and open position”, which must be beaten before §9 “cadences” opens, and a chapter fight before the chapter test), **Noa** (chapter 3), **Jaz** (chapter 4 — midpoint after §8 “chord–scale”, gating §9 “modes of melodic minor”, plus a chapter fight), **Araya** (chapter 5) and **Zero** (chapter 6, the final boss). Every regular boss has an EX branch. A regular boss opens after the main levels of its stretch; its EX opens after beating it and clearing every advanced level (1–4 and the mixed test) and side quest in that stretch. Chapter bosses stand before the chapter test, which opens only after the boss is beaten. Each fight is 15 questions on the story curve Q1–4 probe, Q5–9 clash, Q10 turn (phase two), Q11–14 climax, Q15 finisher; each fight has its own 15 newly written questions built around one mistaken belief, shown on the intro screen. In regular fights the boss holds the belief (Mimi: “the basics are obvious at a glance”; Sever: “labels plus rules derive everything”, then “one correct analysis”; Noa: “feeling needs no theory”; Jaz: “more notes is more advanced”; Zero: “replaceable rules are meaningless”), argues it in each question’s line, and the question itself is the counter-example; at Q10 the belief trips up, and by Q15 it is taken apart. In every EX fight, and in both of Araya’s fights, the belief is the player’s own: EX bosses probe whether you have pushed the regular fight’s lesson to the opposite extreme (“familiar means mastered”, “a label is the object”, “anything goes”, “knowing the name is enough”, “only guide tones matter”, “simpler is better”, “chosen rules may contradict”), and Araya questions the assumption that 12-TET and major/minor are music itself, then that many systems means no standards. Every question only uses theory already taught on Side A and cites its sources (`src/learn_boss_questions.js`). A regular boss corrects one mistaken belief about music; its EX guards against over-correcting into the opposite belief. Right answers light one of 15 recognition cells — there is no hit animation and no fighting rhetoric; the boss nods, comments or stays stubborn, and misses bring a remark plus the explanation (no re-queue). Every line exists in several colloquial versions (intros, each question, endings per star, upgrades), picked at random; endings are spoken line by line, each line switching the sprite’s expression. Clicking the boss makes them talk; poking too often on an unanswered question makes them accidentally blurt out the answer — a leaked question lights no recognition cell and does not count toward stars, and the ending says how many were leaked. Sever and Jaz remember your midpoint result; every character greets you differently once you have beaten them elsewhere (and again after an EX or three-star win). EX fights open in the phase-two sprite on a deeper stage. Beaten bosses occasionally cameo (5% by default; adjustable 0–100% in debug mode) on level, chapter-test, final and review result screens or after a wrong answer — any boss you have beaten, including the current chapter’s, and never the same character twice in a row when another is available; what they say is about that very level — three lines per character for every level (main, advanced 1–4, mixed test), different across the six levels of a unit, voiced through a large per-character pool of phrasings so the same opener rarely repeats. Rematches can skip the intro, and the ending’s dialogue speed (slow / normal / fast / show all) is remembered. Sprites switch with a paper flip (a 360° turn that swaps the image edge-on), bob gently and jelly-bounce when clicked; each character has its own motion style and chapter-themed sounds. Data: `src/learn_bosses.js`; dialogue: `src/learn_boss_lines.js`; gates: `src/learn_boss_gates.js`; UI: `src/learn_boss_ui.js`, `src/boss_sprite.js`; sprites: `resources/boss/` (WebP converted from the 800 × 800 RGBA PNG source at 600 × 600, full canvas, anchor 0.5 / 0.95, about 3.8 MB in total, plus 192 × 192 thumbnails for the map; identical source pictures such as default / idle switch without a flip).
 
 ### Side-B (Deep Mode)
 
@@ -131,89 +131,29 @@ Chapter averages use each regular and available extension level's best score; un
 
 **Lab modes.** Regular-level labs require ≥ 50% and allow repeated checks with advice. Ordinary chapter/final labs require ≥ 60%, allow up to three checks and identify deductions without suggesting fixes. EX chapter/final labs require ≥ 70%, provide no pre-submission checks and allow one submission per attempt; the full score sheet appears afterwards. Example direct links: `#staff?q=@lab:vl-ii6-V7-I`, `#staff?q=@lab:jazz-ii-V-I-rootless`, `#staff?q=@lab:rhythm-sync-2bars` and `#rhythm?q=@lab:poly-32-mm`; append `@chapter` or `@ex` for the corresponding exam lab mode.
 
-**Worksheets and certificates.** Regular levels, extensions and exams can print worksheets with separate answers, explanations and sources; audio-only, tapping and tool-lab tasks are marked as activities to complete on screen. Passing the Final or EX Final awards the corresponding printable certificate, with an optional name stored only on the device. See [`SIDE_B_DESIGN.md`](SIDE_B_DESIGN.md) for the course design; the rules and counts above describe the current implementation.
+**Worksheets and certificates.** Regular levels, extensions and exams can print worksheets with separate answers, explanations and sources; audio-only, tapping and tool-lab tasks are marked as activities to complete on screen. Passing the Final or EX Final awards the corresponding printable certificate, with an optional name stored only on the device.
 
 Theory Quest has a debug mode for testing: open the browser console and run `class_debug(true)` (and `class_debug(false)` to leave). It unlocks every level including the EX final, adds skip / answer-correctly / answer-wrongly buttons to each card, and puts a panel on the map to set a whole section to 1–3 stars, clear everything with 3 stars, or erase all records. The setting is stored in `localStorage` (`jc-learn-debug`). The same switch reveals Side-B (otherwise hidden until the EX final is cleared) and gives it its own debug panel (per-chapter C / B / A+ grades, all A+, erase Side-B records or breakthroughs) and a per-step bar (skip, answer right / wrong — including tapping — set the lab to 100 / 40 / fatal, jump to results). While a Side-B level is unfinished, every tool page shows a gold “Back to Side-B” button next to “Back to tutorial”.
 
 ## Technical Architecture
 
 * **Pure Vanilla JS (ES6+)**: Zero dependencies. Modular architecture using ES Modules.
-* **i18n Support**: A robust system supporting **English, Chinese, and Japanese** via `lang.js`.
+* **i18n Support**: A robust system supporting **English, Chinese, and Japanese** via `src/lang.js`.
 * **Themed UI**: One token-based stylesheet (`app.css`) with light and dark themes, a fixed tool rail on desktop and a scrolling tab bar on mobile.
 
 ## File Structure
 
 ```text
-├── index.html            # Application entry point
-├── script.js             # Panel wiring and the legacy panels (classical, blues, LCC, chord-scale reference…); tool panels, the tutorial, the circle and neo panels are loaded on first use (dynamic import), so the first load only fetches ~27 modules
-├── learn_feature_unit.js # The small tool → tutorial-unit map used by every panel’s tutorial button
-├── circle_panel.js       # Circle of fifths panel: key tables, axis colours, multi-mode circle and function ring
-├── neo_panel.js          # Neo-Riemannian panel: tree, Tonnetz, octatonic tower, connection wheel, shortest paths
-├── chord_convert_panel.js # Chord conversion result: tones, degrees, spelled staff, frequencies
-├── about_page.js         # About page (tool list, tips, ramble, credits, all references)
-├── classical_staff.js    # Grand staff for the classical chord chain (labels, playback hit areas, SATB marks)
-├── prog_library.js, prog_library_data.js, prog_library_ui.js # Progression library: parsing, versions, operations A–O, voicing, search; 107 entries
-├── prog_library_ja.js    # Japanese explanations for the library entries
-├── motif_phrase.js, motif_phrase_ui.js # Motif development and sentence / period builder (form panel)
-├── poly_meter.js, poly_meter_ui.js     # Polyrhythm and metric modulation (rhythm panel)
-├── canon.js, canon_ui.js               # Imitation and canon with interval checking (counterpoint panel)
-├── dictation.js, dictation_ui.js       # Rhythm, melody, bass-line and progression dictation (ear panel)
-├── prog_quiz.js, prog_quiz_ui.js       # Progression-ID quiz built from the progression library (ear panel)
-├── tool_review.js        # Puts tool mistakes into the Theory Quest review box
-├── worksheet.js          # Printable worksheets with an answer page and sources
-├── reharm.js, reharm_ui.js             # Reharmonizing a fixed melody in three styles (harmonize panel)
-├── tool_staff.js         # Shared single-line / multi-voice staff helper for the tools above
-├── sub_pages.js          # Sub-page tabs when a panel hosts two tools (form, rhythm, counterpoint, harmonize, ear)
-├── satb_check.js, satb_marks.js        # Four-part voice-leading checker and its staff marks
-├── staff_musicxml.js, staff_handoff.js # MusicXML export and "send to staff" from other panels
-├── staff_edit.js         # Staff editor whole-score operations: MusicXML / .mxl import, transposition, bar copy / paste / delete
-├── site_search.js        # Ctrl+K site search (tools, levels, chord symbols, progression numbers)
-├── audio_engine.js       # Web Audio buses, immediate synth fallback for cold piano samples, volume and stop
-├── lesson_audio.js       # Shared A/B question playback: complete chords, sequences, timed rests, overlapping layers and trailing chords
-├── app_shell.js          # Global stop/volume, MIDI input, PWA registration, score export, shortcuts
-├── note_frequency.js     # Note-name ↔ frequency helpers
-├── jazz_compass.js       # Chord parsing, LCC, chord-scale and Sposobin harmony logic
-├── *_ui.js / *.js        # One logic module + one UI module per tool (counterpoint, harmonize, …)
-├── modern_harmony_tools.js, modern_harmony_tools_ui.js, modern_harmony_tools.css # Five editable modern harmony labs
-├── sideb_modern_harmony_scenes.js, sideb_modern_harmony_goals.js, sideb_modern_harmony_toys.js # Side-B scene challenges and validated two-step studios
-├── learn_engine.js, learn_ui.js, learn.css # Theory Quest: game-style levels (guide, choice, fill-in, matching)
-├── learn_content.js, learn_units_*.js # 65 main levels by section, from notation and modes to microtonal harmony; each card cites its source
-├── learn_units_side*.js  # Side quests (支线大关卡) with their own picture tours
-├── learn_branches_*.js   # 4 advanced levels per main level (plus a generated mixed test); the final and EX final challenges each draw 50 random questions
-├── learn_decoys.js       # Fourth options for three-option questions (wrong answers, a few of them jokes) and fourth real pairs for matching questions, keyed by question content
-├── learn_generators.js   # Question generators (scales, keys, chords, PLR, axis system, negative harmony, set theory, prime limits and just interval names…) built from the cited definitions
-├── learn_visuals.js      # Tutorial diagrams (keyboard, staff with four clefs, note values, circle of fifths, pitch-class clock, rings, beats, blocks, cents ruler, strings); every part can be circled and labelled
-├── learn_tours.js        # Opening guide of every main level: which part of the picture each step circles
-├── staff_reading.js, staff_reading_ui.js # Staff tool: notation rules (clefs, key signatures, measures, ties, accidentals, cents) and the editor UI
-├── staff_diagram.js      # Shared SVG staff drawing (path-drawn clefs, noteheads, ledger lines, brace)
-├── neo_views.js          # Harmonic connections: Tonnetz lattice (PLR / S·N·H), octatonic tower, chords on a staff
-├── SIDE_B_DESIGN.md      # Side-B (Deep Mode / University Lab) design: principles, 48-level map, level structure, scoring, labs, exams
-├── sideb_engine.js       # Side-B rules: progressive unlocking by Side-A knowledge (bLevelMissing / extMissing), sections and checkpoints, partial credit, tapping, level score (challenge + lab line), recovery challenge, reseeded retries, breakthrough moments, level-design guardrails
-├── sideb_errors.js       # Side-B error types → skill, advice and where to practise
-├── lab_checks.js         # Practical-lab scoring: 100-point rubrics with partial credit and a few fatal conditions (four-part, jazz voicing, rhythm, polyrhythm grid, metric modulation, set class)
-├── sideb_labs.js, lab_banner.js # Lab registry and the in-tool lab bar (score sheet, practice / chapter / B-EX modes, breakthrough moment)
-├── sideb_content.js, sideb_units_*.js # Side-B map (6 chapters, 48 levels) and level content
-├── sideb_ext_*.js        # 47 Side-B extension levels, with previews linking to later lessons
-├── sideb_exam_tasks.js   # Multi-step chapter tasks drawn into the 16-challenge chapter and final exams
-├── sideb_ui.js, sideb_toys.js, sideb_fx.js # Score-book map, chapter bookmarks and page turns; level player, results, recovery and interactive experiments
-├── sideb_print.js, sideb_cert.js # Side-B worksheets with answers and sources; printable Final / EX Final certificates
-├── learn_boss_questions.js # The 240 boss questions: 15 per fight around one mistaken belief, with story lines, Q10 turn and sources
-├── learn_boss_lines.js   # All boss dialogue: colloquial per-character lines, several versions of every line, endings with an expression per line, poke and answer-leak lines
-├── learn_bosses.js, learn_boss_gates.js # Theory Quest bosses: 6 characters, 16 fights × 15 questions bound to existing sourced cards, unlock rules, midpoint gates
-├── learn_boss_cameos.js, learn_boss_cameo_tips.js, learn_boss_cameo_gen.js # Per-level boss cameo lines: 3 lines per character for every level (hand-written lines for chapter-1 main levels; elsewhere 3 hand-written tips per level voiced by each character), plus chapter-test and final lines
-├── learn_boss_ui.js, boss_sprite.js # Boss stage (recognition meter, speech bubble, paper-flip sprite switching, idle bob, click bounce and click dialogue), intro and star endings
-├── learn_sfx.js          # Tutorial answer sounds (right: a piano major triad; wrong: a muted synth drop; right-answer sounds, incl. boss chords, land at a random height within C4–C6; shared by Side A, Side B and staff reading; mute toggle stored in localStorage)
-├── ui_icons.js           # Inline SVG icons used instead of emoji
-├── scripts/annotate-learn.mjs # Regenerates the tutorial’s ref lists and references.js usedIn
-├── module_kit.js         # Shared UI helpers (tabs, citations, cross-links, MIDI export button)
-├── pitch_spelling.js     # Letter-based spelling (intervals, transposition, heptatonic scales)
-├── staff_svg.js          # SVG staff notation
-├── midi_export.js        # Standard MIDI File writer and PNG/SVG score export
-├── references.js         # Every cited source; feeds the About page and this README
-├── lang.js               # Internationalization (zh / ja / en); manual language choice stored as jc-lang
-├── sw.js, manifest.webmanifest, icon.svg   # Installable / offline use
-├── app.css               # Design tokens, layout and shared components (light/dark)
-└── *.css                 # Per-module styles that read the tokens from app.css
+index.html            Application entry point
+src/                  JavaScript modules, starting at script.js
+tests/unit/           Logic and source checks (npm test)
+tests/browser/        Browser integration tests
+scripts/              Data and reference maintenance scripts
+resources/            Images, sprites and piano samples
+Licenses/             Third-party licenses and source inventory
+sw.js                 Service worker for the whole site
+manifest.webmanifest  Installable app metadata
+*.css                 Shared and tool-specific styles
 ```
 
 ---
@@ -230,9 +170,9 @@ All license texts are collected in [`Licenses/`](Licenses/README.md). Original p
 
 ## Acknowledgements / 致谢
 
-Thanks to every author below. Music-theory content in this toolbox follows these published sources; each use is marked in the code with a `ref:<id>` comment, and the list is generated from `references.js` (`node scripts/sync-references.mjs`). If a sample cannot be loaded, that note falls back to a synthesized piano.
+Thanks to every author below. Music-theory content in this toolbox follows these published sources; each use is marked in the code with a `ref:<id>` comment, and the list is generated from `src/references.js` (`node scripts/sync-references.mjs`). If a sample cannot be loaded, that note falls back to a synthesized piano.
 
-感谢以下所有作者与项目。工具箱中的乐理内容均依据这些公开资料，代码中用 `ref:<id>` 注释标出每一处引用；本列表由 `references.js` 自动生成。
+感谢以下所有作者与项目。工具箱中的乐理内容均依据这些公开资料，代码中用 `ref:<id>` 注释标出每一处引用；本列表由 `src/references.js` 自动生成。
 
 <!-- references:start -->
 
@@ -394,6 +334,10 @@ Thanks to every author below. Music-theory content in this toolbox follows these
 - [Wikipedia — Turnaround (music)](https://en.wikipedia.org/wiki/Turnaround_(music)) — Wikipedia contributors — [CC BY-SA 4.0](Licenses/CC-BY-SA-4.0.txt). Typical turnarounds I–vi–ii–V, I–VI–ii–V, iii–VI–ii–V, ii–♭II–I（turnaround 的常见写法 I–vi–ii–V、I–VI–ii–V、iii–VI–ii–V、ii–♭II–I）. Accessed 2026-10-03.
 - [Wikipedia — Ragtime progression](https://en.wikipedia.org/wiki/Ragtime_progression) — Wikipedia contributors — [CC BY-SA 4.0](Licenses/CC-BY-SA-4.0.txt). The ragtime progression V7/vi–V7/ii–V7/V–V7–I（ragtime 进行 V7/vi–V7/ii–V7/V–V7–I）. Accessed 2026-10-03.
 - [Lesson #6: Minor Line Cliche (DjangoBooks)](https://www.djangobooks.com/blog/lesson_6_minor_line_clich/) — Michael Horowitz — **未登记明确再利用许可（待核实）**（原登记说明：Cited for facts only；此说明不作为开放许可）. The minor line cliché m, m(maj7), m7, m6（小调 line cliché：m、m(maj7)、m7、m6 主音半音下行）. Accessed 2026-10-03.
+- [Berklee PULSE — Harmonic Major Modes (Bass Clef)](https://pulse.berklee.edu/content/practice/pdfs/PR_All_Scales_Arp_Bass_Clef.pdf) — Berklee PULSE Music Method — **未登记明确再利用许可（待核实）**（原登记说明：Cited for facts only；此说明不作为开放许可）. Names and order of the seven harmonic major modes（和声大调七个调式的名称与顺序）. Accessed 2026-11-29.
+- [The Shredder’s Reference — Double Harmonic Major Modes](https://jordanlutherie.com/shredders-reference) — William Jordan — **未登记明确再利用许可（待核实）**（原登记说明：Cited for facts only；此说明不作为开放许可）. Names, order and intervals of the seven double harmonic major modes（双和声大调七个调式的名称、顺序与音程）. Accessed 2026-11-29.
+- [Notes on Scales and Tones and Modes and Keys](https://www.dam.brown.edu/people/fb/modes.html) — Fred Bisshopp — **未登记明确再利用许可（待核实）**（原登记说明：Cited for facts only；此说明不作为开放许可）. Double Harmonic Minor and Oriental naming（Hungarian Minor、Double Harmonic Minor 与 Oriental 的对应名称）. Accessed 2026-11-29.
+- [Twentieth- and Twenty-First-Century Music — Symmetrical Scale](https://pressbooks.uiowa.edu/twentieth-and-twenty-first-century-music/chapter/symmetrical-scale/) — Matthew Arndt — **未登记明确再利用许可（待核实）**（原登记说明：Cited for facts only；此说明不作为开放许可）. The two rotations of the augmented hexatonic scale（双增六声音阶的两种起始音程）. Accessed 2026-11-29.
 - [Berklee Online — Reharmonization Techniques](https://online.berklee.edu/courses/reharmonization-techniques) — Berklee Online — **未登记明确再利用许可（待核实）**. Blues chord colors and reharmonization（布鲁斯和弦配色与重配和声）. Accessed 2026-10-01.
 - [乐理笔记 — 和弦篇](https://music-theory.aizcutei.com/) — music-theory.aizcutei.com — **未登记明确再利用许可（待核实）**. Jazz toolbox chapters, mode map and mode tree（爵士工具箱章节、调式地图与调式树）. Accessed 2026-10-01.
 - [Open Music Theory 2e — 6.6 Substitutions](https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_2e_(Gotham_et_al.)/06%3A_Jazz/6.06%3A_Substitutions) — Mark Gotham, Kyle Gullings, Chelsey Hamm, Bryn Hughes, Brian Jarvis, Megan Lavengood, John Peterson — [CC BY-SA 4.0](Licenses/CC-BY-SA-4.0.txt). Tritone substitution, applied-chord substitution and mode mixture（三全音替代、副属替代与调式交替）. Accessed 2026-10-02.

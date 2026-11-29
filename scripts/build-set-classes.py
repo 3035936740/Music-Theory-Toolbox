@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build set_classes_data.js from the raw wikitext of Wikipedia's "List of set classes".
 
-Usage: curl "https://en.wikipedia.org/w/index.php?title=List_of_set_classes&action=raw" > list.txt
+Usage: curl "https://en.wikipedia.org/w/index.php?title=List_of_set_classes&action=raw" > src/list.txt
        python3 scripts/build-set-classes.py list.txt > set_classes_data.js
 Source: https://en.wikipedia.org/wiki/List_of_set_classes  (CC BY-SA 4.0)  ref:wiki-set-classes
 """

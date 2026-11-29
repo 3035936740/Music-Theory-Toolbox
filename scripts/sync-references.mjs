@@ -1,7 +1,7 @@
 // 生成 README 致谢区块：node scripts/sync-references.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { REFERENCES, REFERENCE_TOPICS } from '../references.js';
+import { REFERENCES, REFERENCE_TOPICS } from '../src/references.js';
 
 export const START = '<!-- references:start -->';
 export const END = '<!-- references:end -->';
@@ -56,7 +56,7 @@ export function renderReferencesMarkdown() {
 export function renderLicenseInventory() {
   const lines = [
     '# 引用许可清单', '',
-    '由 `node scripts/sync-references.mjs` 从根目录 `references.js` 生成。包含 `resources/piano` 内仍在使用的额外引用。', '',
+    '由 `node scripts/sync-references.mjs` 从 `src/references.js` 生成。包含 `resources/piano` 内仍在使用的额外引用。', '',
     '作者、原文链接、使用范围与关联文件一起保留；未登记明确许可的来源仅标记待核实，不补写许可证。许可适用范围、改编说明和核对证据见 [README](README.md)。', '',
     '| 来源 / 作者 | 许可 | 使用范围 | 关联文件 |',
     '| --- | --- | --- | --- |',

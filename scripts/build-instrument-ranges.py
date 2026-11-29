@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build instrument_ranges_data.js from Wikipedia's "Vocal and instrumental pitch ranges" timeline template.
 
-Usage: curl "https://en.wikipedia.org/w/index.php?title=Template:Vocal_and_instrumental_pitch_ranges&action=raw" > tpl.txt
+Usage: curl "https://en.wikipedia.org/w/index.php?title=Template:Vocal_and_instrumental_pitch_ranges&action=raw" > src/tpl.txt
        python3 scripts/build-instrument-ranges.py tpl.txt > instrument_ranges_data.js
 Source: https://en.wikipedia.org/wiki/Template:Vocal_and_instrumental_pitch_ranges  (CC BY-SA 4.0)  ref:wiki-pitch-ranges
 

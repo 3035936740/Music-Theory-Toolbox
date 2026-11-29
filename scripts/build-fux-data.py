@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Convert MarkGotham/species Part I (Fux, Gradus ad Parnassum, two voices) into fux_species_data.js.
 
-Usage: python3 scripts/build-fux-data.py I-Solutions.mxl data.tsv > fux_species_data.js
+Usage: python3 scripts/build-fux-data.py I-Solutions.mxl data.tsv > src/fux_species_data.js
 Source (MIT): https://github.com/MarkGotham/species  (ref:gotham-species)
 """
 import csv, json, sys, zipfile
