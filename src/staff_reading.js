@@ -133,6 +133,14 @@ export const KEY_NAMES = {
   0: ['C', 'a'], 1: ['G', 'e'], 2: ['D', 'b'], 3: ['A', 'f♯'], 4: ['E', 'c♯'], 5: ['B', 'g♯'], 6: ['F♯', 'd♯'], 7: ['C♯', 'a♯'],
 };
 
+/** The editor displays standard signatures. Use an enharmonic key for a theoretical signature. */
+export function standardKeyFifths(fifths) {
+  if (!Number.isSafeInteger(fifths)) return 0;
+  if (Math.abs(fifths) <= 7) return fifths;
+  const equivalent = (fifths % 12 + 12) % 12;
+  return equivalent <= 6 ? equivalent : equivalent - 12;
+}
+
 /** 时值（以四分音符为 1 拍）：w 全、h 二分、q 四分、e 八分、s 十六分；dots 个附点 */
 export const BASE_BEATS = { w: 4, h: 2, q: 1, e: 0.5, s: 0.25 };
 export const DURATION_ORDER = ['w', 'h', 'q', 'e', 's'];

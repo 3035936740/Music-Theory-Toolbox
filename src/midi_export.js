@@ -5,10 +5,18 @@
 //   速度用元事件 FF 51 03（每四分音符微秒数），音轨结束为 FF 2F 00。
 
 const encoder = new TextEncoder();
+const MAX_VLQ = 0x0fffffff;
+
+function integerInRange(value, min, max, label) {
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new RangeError(`${label} must be an integer from ${min} to ${max}`);
+  }
+  return value;
+}
 
 /** 可变长度数量（VLQ） */
 export function variableLength(value) {
-  let v = Math.max(0, Math.round(value));
+  let v = integerInRange(value, 0, MAX_VLQ, 'MIDI delta-time or length');
   const bytes = [v & 0x7f];
   v >>= 7;
   while (v > 0) {
@@ -28,22 +36,56 @@ const u16 = (n) => [(n >>> 8) & 0xff, n & 0xff];
  * @returns {Uint8Array}
  */
 export function buildMidiFile(tracks, { bpm = 96, ppq = 480, meter = [4, 4] } = {}) {
-  const chunk = (type, data) => [...encoder.encode(type), ...u32(data.length), ...data];
+  integerInRange(tracks.length + 1, 1, 0xffff, 'MIDI track count including conductor');
+  integerInRange(ppq, 1, 0x7fff, 'MIDI PPQ');
+  if (!Number.isFinite(bpm) || bpm <= 0) throw new RangeError('MIDI BPM must be positive and finite');
+  const tempo = integerInRange(Math.round(60000000 / bpm), 1, 0xffffff, 'MIDI tempo in microseconds');
+  if (!Array.isArray(meter) || meter.length !== 2) throw new RangeError('MIDI meter must contain a numerator and denominator');
+  const numerator = integerInRange(meter[0], 1, 255, 'MIDI meter numerator');
+  const exponent = Number.isFinite(meter[1]) ? Math.log2(meter[1]) : NaN;
+  if (!Number.isInteger(exponent) || exponent < 0 || exponent > 255 || 2 ** exponent !== meter[1]) {
+    throw new RangeError('MIDI meter denominator must be a power of two with an exponent from 0 to 255');
+  }
+
+  // Reserve explicit channels before assigning the remaining melodic channels.
+  const used = new Set();
+  for (const { channel } of tracks) {
+    if (channel === undefined) continue;
+    integerInRange(channel, 0, 15, 'MIDI channel');
+    if (used.has(channel)) throw new RangeError(`MIDI channel ${channel} is assigned to multiple tracks`);
+    used.add(channel);
+  }
+  const available = Array.from({ length: 16 }, (_, channel) => channel)
+    .filter((channel) => channel !== 9 && !used.has(channel));
+  if (tracks.length - used.size > available.length) throw new RangeError('No free MIDI melodic channel (maximum 15)');
+
+  const chunk = (type, data) => {
+    integerInRange(data.length, 0, 0xffffffff, 'MIDI chunk length');
+    const bytes = new Uint8Array(8 + data.length);
+    bytes.set(encoder.encode(type));
+    bytes.set(u32(data.length), 4);
+    bytes.set(data, 8);
+    return bytes;
+  };
   const conductor = [
-    0, 0xff, 0x51, 0x03, ...u32(Math.round(60000000 / bpm)).slice(1),
-    0, 0xff, 0x58, 0x04, meter[0], Math.round(Math.log2(meter[1])), 24, 8,
+    0, 0xff, 0x51, 0x03, ...u32(tempo).slice(1),
+    0, 0xff, 0x58, 0x04, numerator, exponent, 24, 8,
     0, 0xff, 0x2f, 0x00,
   ];
-  const trackChunks = tracks.map((track, index) => {
-    // 第 10 通道（编号 9）在 General MIDI 中是打击乐，跳过
-    const channel = (track.channel ?? (index >= 9 ? index + 1 : index)) & 0x0f;
+  const trackChunks = tracks.map((track) => {
+    const channel = track.channel ?? available.shift();
+    const program = track.program === undefined ? undefined : integerInRange(track.program, 0, 127, 'MIDI program');
     const events = [];
     track.notes.forEach((note) => {
-      if (!Number.isFinite(note.midi) || note.midi < 0 || note.midi > 127) return;
-      const raw = note.velocity ?? 0.8;
-      const velocity = Math.max(1, Math.min(127, Math.round(raw <= 1 ? raw * 127 : raw)));
+      integerInRange(note.midi, 0, 127, 'MIDI note');
+      const raw = note.velocity === undefined ? 0.8 : note.velocity;
+      if (!Number.isFinite(raw) || raw < 0 || raw > 127) throw new RangeError('MIDI velocity must be finite and from 0 to 127');
+      if (!Number.isFinite(note.beat) || note.beat < 0) throw new RangeError('MIDI beat must be nonnegative and finite');
+      if (!Number.isFinite(note.duration) || note.duration <= 0) throw new RangeError('MIDI duration must be positive and finite');
+      const velocity = Math.max(1, Math.round(raw <= 1 ? raw * 127 : raw));
       const start = Math.round(note.beat * ppq);
       const end = Math.max(start + 1, Math.round((note.beat + note.duration) * ppq));
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)) throw new RangeError('MIDI note tick exceeds the safe integer range');
       events.push({ tick: start, order: 1, bytes: [0x90 | channel, note.midi, velocity] });
       events.push({ tick: end, order: 0, bytes: [0x80 | channel, note.midi, 0] });
     });
@@ -51,10 +93,11 @@ export function buildMidiFile(tracks, { bpm = 96, ppq = 480, meter = [4, 4] } = 
     events.sort((a, b) => a.tick - b.tick || a.order - b.order);
     const data = [];
     if (track.name) {
-      const name = [...encoder.encode(track.name)];
-      data.push(0, 0xff, 0x03, ...variableLength(name.length), ...name);
+      const name = encoder.encode(track.name);
+      data.push(0, 0xff, 0x03, ...variableLength(name.length));
+      for (const byte of name) data.push(byte);
     }
-    if (Number.isInteger(track.program)) data.push(0, 0xc0 | channel, track.program & 0x7f);
+    if (program !== undefined) data.push(0, 0xc0 | channel, program);
     let last = 0;
     events.forEach((event) => {
       data.push(...variableLength(event.tick - last), ...event.bytes);
@@ -64,7 +107,14 @@ export function buildMidiFile(tracks, { bpm = 96, ppq = 480, meter = [4, 4] } = 
     return chunk('MTrk', data);
   });
   const header = chunk('MThd', [...u16(1), ...u16(tracks.length + 1), ...u16(ppq)]);
-  return Uint8Array.from([...header, ...chunk('MTrk', conductor), ...trackChunks.flat()]);
+  const chunks = [header, chunk('MTrk', conductor), ...trackChunks];
+  const file = new Uint8Array(chunks.reduce((length, bytes) => length + bytes.length, 0));
+  let offset = 0;
+  for (const bytes of chunks) {
+    file.set(bytes, offset);
+    offset += bytes.length;
+  }
+  return file;
 }
 
 /** 浏览器下载文件 */

@@ -6,6 +6,7 @@ import { spellChord, voiceSpelledChord } from "./chord_spelling.js?v=20261002-sp
 import { parseChordSymbol, describeTones } from "./chord_symbols.js?v=20261002-alt3";
 import { renderStaff, chooseClef } from "./staff_svg.js?v=20261002-fix";
 import { parsePitch } from "./pitch_spelling.js";
+import { el, escapeHtml } from "./module_kit.js";
 
 /**
  * @param {object} conv jazz_compass.js 的 EnhancedChordConverter
@@ -27,7 +28,7 @@ export function renderChordConversion(conv, targetEl, inputValue) {
     const bass = data.bass;
     const bassIdx = bass ? conv.noteToIdx[bass] : null;
     const htmlParts = [];
-    htmlParts.push(`<div class="chord-result-heading"><div><span class="result-eyebrow">${window.__("identified_chord")}</span><h3 class="chord-symbol">${chord}</h3></div><div class="chord-staff-inline" id="chord-staff"></div><span class="chord-note-count">${displayNotes.length} ${window.__("note_count_unit")}</span></div>`);
+    htmlParts.push(`<div class="chord-result-heading"><div><span class="result-eyebrow">${window.__("identified_chord")}</span><h3 class="chord-symbol">${escapeHtml(chord)}</h3></div><div class="chord-staff-inline" id="chord-staff"></div><span class="chord-note-count">${displayNotes.length} ${window.__("note_count_unit")}</span></div>`);
     /*
     htmlParts.push(
       `<p><strong>${window.__("root_label")}：</strong>${root} <strong style="margin-left:12px">${window.__("slash_label")}：</strong>${isSlash}</p>`,
@@ -118,7 +119,7 @@ export function renderChordConversion(conv, targetEl, inputValue) {
       playChord(freqs);
     });
     if (symbolic?.realization) {
-      targetEl.querySelector(".chord-result-heading")?.insertAdjacentHTML("afterend", `<p class="small-muted chord-alias-note">= ${symbolic.realization}（${window.__("alt_random_note")}）</p>`);
+      targetEl.querySelector(".chord-result-heading")?.after(el('p', 'small-muted chord-alias-note', `= ${symbolic.realization}（${window.__("alt_random_note")}）`));
     }
     targetEl.querySelectorAll("[data-piano-pc]").forEach((key) => {
       key.addEventListener("click", () => {
@@ -137,8 +138,8 @@ export function renderChordConversion(conv, targetEl, inputValue) {
       voicing: data.voicing,
       isSlash: data.isSlash,
     };
-    targetEl.innerHTML = `<h3>${window.__f("chord_parse_heading", { input: v })}</h3><pre>${JSON.stringify(display, null, 2)}</pre>`;
+    targetEl.replaceChildren(el('h3', '', window.__f("chord_parse_heading", { input: v })), el('pre', '', JSON.stringify(display, null, 2)));
   } catch (e) {
-    targetEl.innerHTML = `<h3>${window.__("chord_parse_error")}</h3><pre>${e.message}</pre>`;
+    targetEl.replaceChildren(el('h3', '', window.__("chord_parse_error")), el('pre', '', e.message));
   }
 }

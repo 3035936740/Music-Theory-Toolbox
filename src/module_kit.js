@@ -14,6 +14,12 @@ export function el(tag, className = '', text) {
   return node;
 }
 
+/** Escape a value for an HTML text node or a quoted attribute. */
+export function escapeHtml(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value).replace(/[&<>"']/g, (character) => entities[character]);
+}
+
 export function button(className, text, onClick) {
   const node = el('button', className, text);
   node.type = 'button';

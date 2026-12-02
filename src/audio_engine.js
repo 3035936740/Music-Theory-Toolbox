@@ -100,9 +100,8 @@ const PIANO_SAMPLE_DIR = "./resources/piano/";
 const PIANO_LOWEST = 21;   // A0
 const PIANO_HIGHEST = 108; // C8
 const PIANO_SAMPLE_GAIN = 0.85;
-const pianoBytes = new Map();   // 采样 MIDI -> Promise<ArrayBuffer>
-const pianoLoads = new Map();   // 采样 MIDI -> Promise<AudioBuffer|null>
-const pianoBuffers = new Map(); // 采样 MIDI -> 裁剪后的 AudioBuffer
+const pianoSamples = new Map();
+const SAMPLE_RETRY_MS = 3000;
 
 const midiToHz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const hzToMidi = (hz) => 69 + 12 * Math.log2(hz / 440);
@@ -117,14 +116,35 @@ function pianoSampleUrl(sampleMidi) {
   return `${PIANO_SAMPLE_DIR}${name}${Math.floor(sampleMidi / 12) - 1}.mp3`;
 }
 
-function fetchPianoBytes(sampleMidi) {
-  if (!pianoBytes.has(sampleMidi)) {
-    pianoBytes.set(sampleMidi, fetch(pianoSampleUrl(sampleMidi)).then((res) => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.arrayBuffer();
-    }));
-  }
-  return pianoBytes.get(sampleMidi);
+function sampleEntry(samples, key) {
+  if (!samples.has(key)) samples.set(key, { bytes: null, loading: null, buffer: null, retryAt: 0 });
+  return samples.get(key);
+}
+
+function fetchSampleBytes(sample, url) {
+  sample.bytes ??= fetch(url, { cache: sample.retryAt ? 'reload' : 'default' })
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.arrayBuffer();
+    })
+    .catch((error) => {
+      sample.bytes = null;
+      sample.retryAt = Date.now() + SAMPLE_RETRY_MS;
+      throw error;
+    });
+  return sample.bytes;
+}
+
+function loadSample(ctx, sample, url, prepare, onError) {
+  if (sample.buffer || sample.loading || Date.now() < sample.retryAt) return;
+  sample.loading = fetchSampleBytes(sample, url)
+    // decodeAudioData detaches its input, including on failure. Each retry fetches fresh bytes.
+    .then((bytes) => new Promise((resolve, reject) => {
+      ctx.decodeAudioData(bytes, resolve, reject)?.then(resolve, reject);
+    }))
+    .then((decoded) => { sample.buffer = prepare ? prepare(decoded) : decoded; })
+    .catch((error) => { sample.retryAt = Date.now() + SAMPLE_RETRY_MS; onError?.(error); })
+    .finally(() => { sample.loading = null; sample.bytes = null; });
 }
 
 /** 去掉起音前的静音，按音区保留 4–7 秒并在结尾淡出，控制解码后的内存占用 */
@@ -148,23 +168,11 @@ function trimPianoBuffer(ctx, buffer, sampleMidi) {
 }
 
 function loadPianoSample(ctx, sampleMidi) {
-  if (pianoBuffers.has(sampleMidi)) return Promise.resolve(pianoBuffers.get(sampleMidi));
-  if (!pianoLoads.has(sampleMidi)) {
-    pianoLoads.set(sampleMidi, fetchPianoBytes(sampleMidi)
-      // 新浏览器在传回调时也返回 Promise，失败时要一并接住，避免未处理的 rejection
-      .then((data) => new Promise((resolve, reject) => { ctx.decodeAudioData(data, resolve, reject)?.catch?.(reject); }))
-      .then((decoded) => {
-        const trimmed = trimPianoBuffer(ctx, decoded, sampleMidi);
-        pianoBuffers.set(sampleMidi, trimmed);
-        pianoBytes.delete(sampleMidi);
-        return trimmed;
-      })
-      .catch((error) => {
-        console.warn(`Piano sample ${pianoSampleUrl(sampleMidi)} unavailable, using synthesized piano`, error);
-        return null;
-      }));
-  }
-  return pianoLoads.get(sampleMidi);
+  const sample = sampleEntry(pianoSamples, sampleMidi);
+  const url = pianoSampleUrl(sampleMidi);
+  loadSample(ctx, sample, url, (buffer) => trimPianoBuffer(ctx, buffer, sampleMidi),
+    (error) => console.warn(`Piano sample ${url} unavailable, using synthesized piano`, error));
+  return sample.buffer;
 }
 
 // 常用音区 C2–C6：页面空闲时先下载，创建 AudioContext 后立即解码
@@ -179,7 +187,12 @@ function warmPianoSamples(ctx) {
   const saveData = Boolean(globalThis.navigator?.connection?.saveData);
   const raf = globalThis.requestAnimationFrame || ((f) => setTimeout(f, 16));
   // 两帧之后 = 加载动画已经画到屏幕上了
-  if (!saveData) raf(() => raf(() => PIANO_CORE_SAMPLES.forEach((sampleMidi) => fetchPianoBytes(sampleMidi).catch(() => { }))));
+  if (!saveData) raf(() => raf(() => PIANO_CORE_SAMPLES.forEach((sampleMidi) => {
+    const sample = sampleEntry(pianoSamples, sampleMidi);
+    if (!sample.buffer && !sample.loading && Date.now() >= sample.retryAt) {
+      fetchSampleBytes(sample, pianoSampleUrl(sampleMidi)).catch(() => {});
+    }
+  })));
 }
 
 /** 采样音：保持 duration 后制音器落下（约 0.1 秒的释放） */
@@ -285,14 +298,13 @@ function createSynthPianoVoice(ctx, output, freq, time, velocity, interruptible 
 function createPianoTone(ctx, freq, time, duration, velocity = 0.72) {
   const output = ctx.createGain();
   const sampleMidi = nearestPianoSample(hzToMidi(freq));
-  const buffer = pianoBuffers.get(sampleMidi);
+  const buffer = loadPianoSample(ctx, sampleMidi);
   if (buffer) {
     startSampledNote(ctx, output, buffer, sampleMidi, freq, time, duration, velocity);
     return output;
   }
   // A cold/slow sample must never remove a voice from a chord or delay its onset.
   // Cache it for the next audition; this voice uses the existing synth immediately.
-  loadPianoSample(ctx, sampleMidi);
   createSynthPianoVoice(ctx, output, freq, time, velocity).release(time + Math.max(0.06, duration));
   return output;
 }
@@ -314,19 +326,9 @@ const percussionSamples = new WeakMap();
 // ref:virtuosity-drums
 function percussionBuffer(ctx, instrument) {
   if (!percussionSamples.has(ctx)) percussionSamples.set(ctx, new Map());
-  const samples = percussionSamples.get(ctx);
-  if (!samples.has(instrument)) {
-    samples.set(instrument, null);
-    fetch(new URL(`../resources/drums/${instrument}.wav`, import.meta.url))
-      .then((response) => {
-        if (!response.ok) throw new Error(response.status);
-        return response.arrayBuffer();
-      })
-      .then((bytes) => ctx.decodeAudioData(bytes))
-      .then((buffer) => samples.set(instrument, buffer))
-      .catch(() => {}); // 后续击点继续使用合成音
-  }
-  return samples.get(instrument);
+  const sample = sampleEntry(percussionSamples.get(ctx), instrument);
+  loadSample(ctx, sample, new URL(`../resources/drums/${instrument}.wav`, import.meta.url));
+  return sample.buffer;
 }
 
 export function createPercussionTone(ctx, instrument, time) {
@@ -469,9 +471,7 @@ function createHeldPianoVoice(frequency, velocity = 100) {
     source.start(start);
   };
 
-  const cached = pianoBuffers.get(sampleMidi);
-  if (cached) begin(cached);
-  else { loadPianoSample(ctx, sampleMidi); begin(null); }
+  begin(loadPianoSample(ctx, sampleMidi));
 
   return {
     setFrequency(nextFrequency) {

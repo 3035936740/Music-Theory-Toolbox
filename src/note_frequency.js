@@ -1,39 +1,21 @@
 // 音名 ↔ 频率换算与和弦排列（十二平均律，A4 = 440 Hz）；从 script.js 拆出
-import { parsePitch } from './pitch_spelling.js';
+import { parseNote, parsePitch } from './pitch_spelling.js';
 
-// 保持原有的音符转频率函数
+/** 带八度的音高或默认第四组的音名；无效或不可表示的频率返回 null。 */
 function noteToFrequency(noteName) {
-  const noteMap = {
-    C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4,
-    F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9,
-    "A#": 10, Bb: 10, B: 11,
-  };
-
-  const match = noteName.match(/^([A-G][#b]?)(\d)?$/);
-  if (!match) return 440;
-
-  const note = match[1];
-  const octave = match[2] ? parseInt(match[2]) : 4;
-
-  const semitone = noteMap[note];
-  if (semitone === undefined) return 440;
-
-  const midiNote = semitone + (octave + 1) * 12;
-  return 440 * Math.pow(2, (midiNote - 69) / 12);
+  if (typeof noteName !== 'string') return null;
+  const name = noteName.trim();
+  const pitch = parsePitch(name) ?? (parseNote(name) && parsePitch(`${name}4`));
+  if (!pitch) return null;
+  const frequency = 440 * 2 ** ((pitch.midi - 69) / 12);
+  return Number.isFinite(frequency) && frequency > 0 ? frequency : null;
 }
 
 /**
  * 将音符名转换为半音值（0-11）
  */
 function noteToSemitoneValue(noteName) {
-  const noteMap = {
-    C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4,
-    F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9,
-    "A#": 10, Bb: 10, B: 11,
-  };
-
-  // 按音级拼写后会出现 Cb、E#、Fb、B#、重升重降等写法，交给通用解析
-  return noteMap[noteName] ?? parsePitch(`${String(noteName).trim()}4`)?.pc;
+  return parseNote(noteName)?.pc;
 }
 
 /**

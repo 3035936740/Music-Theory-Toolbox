@@ -1,40 +1,66 @@
-// Service worker：让工具箱可安装、离线可用（仅在 https 或 localhost 下注册）
-// 策略：页面、脚本、样式、数据一律"网络优先、离线时用缓存"——部分模块的 import 不带版本号，
-//       若缓存优先，新旧模块可能混用导致导出不匹配；音频与图片（体积大、不会变）用"缓存优先"，
-//       钢琴采样在第一次播放时缓存。
-const CACHE = 'jc-toolbox-v1';
+// Update CACHE_VERSION when deploying changes to the offline app shell or assets.
+const CACHE_VERSION = 2;
+const SCOPE = self.registration.scope;
+const CACHE_PREFIX = `jc-toolbox:${SCOPE}:v`;
+const CACHE = `${CACHE_PREFIX}${CACHE_VERSION}`;
+const LEGACY_CACHE = 'jc-toolbox-v1';
+const INDEX = new URL('index.html', SCOPE).href;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  const requests = SHELL.map((path) => new Request(new URL(path, SCOPE), { cache: 'reload' }));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
-    .then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    const oldNames = names.filter((key) => key !== CACHE && key.startsWith(CACHE_PREFIX) && /^\d+$/.test(key.slice(CACHE_PREFIX.length)));
+    oldNames.sort((a, b) => Number(b.slice(CACHE_PREFIX.length)) - Number(a.slice(CACHE_PREFIX.length)));
+    if (names.includes(LEGACY_CACHE)) oldNames.push(LEGACY_CACHE);
+    const current = await caches.open(CACHE);
+    for (const name of oldNames) {
+      const previous = await caches.open(name);
+      // Keep already downloaded tools available offline during an upgrade. The new shell wins,
+      // and all copied resources are fetched from the network first when it is available.
+      for (const request of await previous.keys()) {
+        if (!request.url.startsWith(SCOPE) || await current.match(request)) continue;
+        const response = await previous.match(request);
+        if (response) await current.put(request, response).catch(() => {});
+      }
+      await caches.delete(name);
+    }
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.method !== 'GET' || !url.href.startsWith(SCOPE) || request.headers.has('Range')) return;
+  const page = `${url.origin}${url.pathname}`;
+  const appNavigation = request.mode === 'navigate' && (page === SCOPE || page === INDEX);
+  if (request.mode === 'navigate' && !appNavigation) return;
+  const key = appNavigation ? INDEX : request;
   const isMedia = /\.(mp3|ogg|wav|jpg|jpeg|png|gif|webp)$/i.test(url.pathname);
-  if (isMedia) {
-    event.respondWith(caches.open(CACHE).then(async (cache) => {
-      const cached = await cache.match(request);
-      if (cached) return cached;
-      const response = await fetch(request);
-      if (response.ok && response.type === 'basic') cache.put(request, response.clone());
-      return response;
-    }));
-    return;
-  }
-  const key = request.mode === 'navigate' ? './index.html' : request;
-  event.respondWith(fetch(request)
-    .then((response) => {
-      if (response.ok && response.type === 'basic') { const copy = response.clone(); caches.open(CACHE).then((cache) => cache.put(key, copy)); }
-      return response;
-    })
-    .catch(() => caches.match(key)));
+  const fetchOptions = isMedia && request.cache !== 'reload' ? { cache: 'no-cache' } : undefined;
+  const cache = caches.open(CACHE).catch(() => null);
+  const network = fetch(request, fetchOptions).catch(() => null);
+
+  // Clone before delivering the response so cache writes can outlive the request.
+  event.waitUntil(network.then(async (response) => {
+    if (response?.ok && response.type === 'basic' && response.status !== 206) {
+      const copy = response.clone();
+      await (await cache)?.put(key, copy);
+    }
+  }).catch(() => {}));
+
+  event.respondWith(network.then(async (response) => {
+    if (response && response.status < 500) return response;
+    const cached = await cache.then((store) => store?.match(key)).catch(() => null);
+    return cached || response || new Response('Offline', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  }));
 });

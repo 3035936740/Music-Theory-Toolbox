@@ -53,12 +53,13 @@ export function simplestName(pc, preferFlats = true) {
 
 /** 带八度的音高："C#4" → { step, accidental, pc, octave, midi, diatonic, name } */
 export function parsePitch(text) {
-  const match = String(text).trim().match(/^([A-Ga-g](?:#|♯|x|b|♭)*)(-?\d)$/);
+  const match = String(text).trim().match(/^(\S+?)(-?\d+)$/);
   if (!match) return null;
   const base = parseNote(match[1]);
   if (!base) return null;
   const octave = Number(match[2]);
   const midi = 12 * (octave + 1) + LETTER_PC[base.step] + base.accidental;
+  if (!Number.isSafeInteger(midi)) return null;
   return { ...base, octave, midi, diatonic: octave * 7 + base.step, name: formatNote(base.step, base.accidental) + octave };
 }
 

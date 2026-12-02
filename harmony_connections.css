@@ -30,6 +30,8 @@
 .harmony-wheel-intro,.harmony-wheel-caveat { margin:0 0 13px; color:var(--theme-muted); font-size:.74rem; line-height:1.5; }
 .harmony-wheel-count { display:block; margin-top:4px; color:var(--neo-harmony-edge); font:700 .7rem var(--font-mono); }
 .harmony-wheel-caveat { margin-top:13px; padding:10px; border-left:2px solid var(--neo-harmony-edge); background:var(--theme-wash); }
+.harmony-wheel-reference { margin: 13px 0 0; }
+.harmony-wheel-reference img { display: block; width: 100%; height: auto; }
 .harmony-wheel-layout { display:grid; grid-template-columns:minmax(0,1fr); }
 .harmony-wheel-interactive { width:100%; max-width:820px; min-width:0; margin:auto; padding:4px 0 0; border:0; border-radius:0; background:transparent; }
 .harmony-wheel-controls { display:flex; justify-content:flex-end; gap:6px; margin:0 0 4px; }

@@ -1,6 +1,7 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import { openSideBNode } from './sideb_fixtures.mjs';
 const require=createRequire(import.meta.url),pw=process.env.JAZZ_COMPASS_PLAYWRIGHT,chrome=process.env.JAZZ_COMPASS_BROWSER;
 const base=process.env.JAZZ_COMPASS_URL||'http://127.0.0.1:5501/';
 test('analysis label menus are styled and aligned in light/dark, work at 320px, support keyboard and preserve drafts',{skip:!pw||!chrome,timeout:60000},async()=>{
@@ -10,12 +11,8 @@ test('analysis label menus are styled and aligned in light/dark, work at 320px, 
   page.setDefaultTimeout(10000);page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(lang=>{localStorage.setItem('jc-lang',lang);localStorage.setItem('jc-learn-debug','1');},lang);
   await page.goto(base+'#learn');await page.waitForFunction(()=>typeof document.querySelector('#panel-learn-body')?.openUnit==='function');
-  await page.evaluate(async()=>{
-   const {levelById}=await import('./src/sideb_content.js?v=20261008-b-workshop1');
-   const {createBSession,saveBResume}=await import('./src/sideb_engine.js?v=20261008-modern-tools1');
-   const level=levelById('B6-6'),session=createBSession(level,{startSection:1});session.node=1;
-   saveBResume({levelId:level.id,session});document.querySelector('#panel-learn-body').openUnit('b:'+level.id);
-  });
+  const exercise=await openSideBNode(page,'B6-6','explain','B6-6-practice');
+  assert.equal(exercise.type,'analyze');
   const root=page.locator('#panel-learn-body'),picker=root.locator('.sideb-label-picker').first(),trigger=picker.locator('.sideb-label-trigger'),menu=picker.locator('[role=listbox]');await trigger.waitFor();
   assert.equal(await root.locator('.sideb-analysis-row select').count(),0);
   await trigger.focus();await page.keyboard.press('ArrowDown');assert.equal(await trigger.getAttribute('aria-expanded'),'true');

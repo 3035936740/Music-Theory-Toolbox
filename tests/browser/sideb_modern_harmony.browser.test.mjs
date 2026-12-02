@@ -1,6 +1,7 @@
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import { openSideBNode } from './sideb_fixtures.mjs';
 const require=createRequire(import.meta.url),pw=process.env.JAZZ_COMPASS_PLAYWRIGHT,chrome=process.env.JAZZ_COMPASS_BROWSER;
 const base=process.env.JAZZ_COMPASS_URL||'http://127.0.0.1:5501/';
 test('five Side-B studios render and grade their actual listening, spelling, analysis and repair challenges in all languages on mobile',{skip:!pw||!chrome,timeout:150000},async()=>{
@@ -11,16 +12,9 @@ test('five Side-B studios render and grade their actual listening, spelling, ana
   await page.addInitScript(lang=>{localStorage.setItem('jc-lang',lang);localStorage.setItem('jc-learn-debug','1');},lang);
   await page.goto(base+'#learn');await page.waitForFunction(()=>typeof document.querySelector('#panel-learn-body')?.openUnit==='function');
   const root=page.locator('#panel-learn-body');
-  const restore=async(id,section,node)=>page.evaluate(async({id,section,node})=>{
-   const {levelById,extLevelById}=await import('./src/sideb_content.js?v=20261008-b-workshop1');
-   const {createBSession,saveBResume,levelForAttempt}=await import('./src/sideb_engine.js?v=20261008-modern-tools1');
-   const level=id.endsWith('x')?extLevelById(id):levelById(id),session=createBSession(level,{startSection:section});session.node=node;
-   saveBResume({levelId:id,session});document.querySelector('#panel-learn-body').openUnit('b:'+id);
-   return levelForAttempt(level,session.attempt).sections[section===1?'explain':'challenge'][node];
-  },{id,section,node});
   for(const id of ['B6-6','B6-7','B6-8','B6-9','B6-10']){
-   for(const [level,section,indices]of [[id,1,[1]],[id,3,[0,1,2,3,4,5]],[id+'x',3,[0,1,2,3]]])for(const index of indices){
-    const n=await restore(level,section,index);await root.locator('.sideb-node').waitFor();
+   for(const [level,section,indices]of [[id,'explain',[`${id}-practice`]],[id,'challenge',[0,1,2,3,4,5]],[id+'x','challenge',[0,1,2,3]]])for(const index of indices){
+    const n=await openSideBNode(page,level,section,index);await root.locator('.sideb-node').waitFor();
     assert.ok((await root.locator('.sideb-node').innerText()).length>30,lang+'/'+level+'/'+index);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,lang+'/'+level+'/'+index);
     if(n.type==='analyze'){
@@ -35,7 +29,10 @@ test('five Side-B studios render and grade their actual listening, spelling, ana
      assert.equal(await inputs.count(),answers.length);
      for(let i=0;i<answers.length;i++)await inputs.nth(i).fill(String([].concat(answers[i])[0]));
      await root.locator('.sideb-footer button.primary').click();
-    }else {const answer=n.options[n.answer];await root.locator('.sideb-options').getByRole('button',{name:typeof answer==='string'?answer:answer[lang],exact:true}).click();}
+    }else {
+     assert.ok(['choice','listen'].includes(n.type),n.id+' type');
+     const answer=n.options[n.answer];await root.locator('.sideb-options').getByRole('button',{name:typeof answer==='string'?answer:answer[lang],exact:true}).click();
+    }
     try{await root.locator('.sideb-feedback.is-ok').waitFor();}catch(error){throw Error(lang+'/'+level+'/'+index+'/'+n.type+' '+JSON.stringify(n)+'\n'+await root.innerText()+'\n'+await root.evaluate(host=>JSON.stringify(host.sideBSession().nodeState)));}
     assert.equal(await root.evaluate(host=>host.sideBSession().nodeState.result.ok),true);
    }

@@ -125,6 +125,8 @@ export function mountHarmonyWheel(container, currentChord, onSelect, translate =
   layout.appendChild(interactive);
   const details = make('div', 'harmony-wheel-details');
   const cardGrid = make('div', 'harmony-wheel-card-grid');
+  const intro = make('p', 'harmony-wheel-intro', translate('neo_harmony_intro'));
+  intro.append(make('span', 'harmony-wheel-count', `${wheel.nodes.length} ${translate('neo_harmony_nodes')} · ${wheel.edges.length} ${translate('neo_harmony_links')}`));
   const relationLabels = { fifth: translate('neo_harmony_rel_fifth'), relative: translate('neo_harmony_rel_relative'),
     'I–ii': translate('neo_harmony_rel_ii'), 'I→V7/vi': translate('neo_harmony_rel_relative_dominant'),
     'ii→V7': translate('neo_harmony_rel_ii_v'), 'third°': translate('neo_harmony_rel_third_diminished'),
@@ -143,7 +145,17 @@ export function mountHarmonyWheel(container, currentChord, onSelect, translate =
     }
     cardGrid.appendChild(card);
   });
-  details.appendChild(cardGrid);
+  const reference = make('figure', 'harmony-wheel-reference');
+  const link = make('a');
+  link.href = new URL('../resources/harmony_connection_reference.jpg', import.meta.url).href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  const image = make('img');
+  image.src = link.href;
+  image.alt = translate('neo_harmony_reference_alt');
+  link.append(image);
+  reference.append(link, make('figcaption', 'small-muted', translate('neo_harmony_reference_caption')));
+  details.append(intro, cardGrid, make('p', 'harmony-wheel-caveat', translate('neo_harmony_caveat')), reference);
   layout.appendChild(details);
   container.appendChild(layout);
 

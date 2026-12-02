@@ -222,6 +222,7 @@ export function mountModernHarmony(target, { topic, playChord, stopAudio, onExpe
   }
   input('bpm', { type: 'number', min: 30, max: 240 });
   const editor = ['nonfunctional','polytonality','atonality'].includes(topic) ? el('section','mh-editor') : null;
+  let rebuildingEditor = false;
   root.append(head, toolbar, hint, ...(extra ? [extra] : []), controls, ...(editor ? [editor] : []), playback, output, relatedLinks(copy.links), sourcesFooter(copy.refs));
   target.append(root);
   function playAction(label, getEvents, action) {
@@ -245,18 +246,24 @@ export function mountModernHarmony(target, { topic, playChord, stopAudio, onExpe
   actions.append(button('btn btn-ghost btn-sm', w('stop'), player.stop));
   function visible(key, show) { fields.get(key).hidden = !show; inputs.get(key).disabled = !show; }
   function save() { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {} }
-  function apply(data, presetValue = '') {
+  function apply(data, presetValue = '', keepEditor = false) {
     state = accept(data);
     inputs.forEach((control, key) => { control.value = state[key]; });
-    preset.value = presetValue; paint();
+    preset.value = presetValue; paint(keepEditor);
   }
-  function showError(error) {
+  function replaceEditor(...children) {
+    if (!editor) return;
+    rebuildingEditor = true;
+    try { editor.replaceChildren(...children); }
+    finally { rebuildingEditor = false; }
+  }
+  function showError(error, keepEditor = false) {
     const node = el('p', 'mk-callout is-error mh-error', `${tr(ERRORS[error.code] || ERRORS.config)}${error.token ? ` · ${error.token}` : ''}`);
     node.setAttribute('role', 'alert'); output.replaceChildren(node);
-    if (editor) editor.replaceChildren();
+    if (!keepEditor) replaceEditor();
     playButtons.forEach((node) => { node.disabled = true; }); share.disabled = true;
   }
-  function paint() {
+  function paint(keepEditor = false) {
     cancelHold(true); player.stop(); save();
     if (topic === 'nonfunctional') {
       visible('voicing', state.mode !== 'manual'); visible('shifts', state.mode !== 'manual');
@@ -265,11 +272,11 @@ export function mountModernHarmony(target, { topic, playChord, stopAudio, onExpe
     if (topic === 'atonality') visible('pivot', ['I', 'RI'].includes(state.transform));
     model = null;
     try { numberIn(state.bpm, 30, 240); model = MODEL_OF[topic](state); }
-    catch (error) { showError(error); return; }
+    catch (error) { showError(error, keepEditor); return; }
     playButtons.forEach((node) => { node.disabled = topic === 'spectralharmony' && model.events.length === 0; }); share.disabled = false;
     output.replaceChildren();
     renderResult();
-    renderEditor();
+    if (!keepEditor) renderEditor();
   }
   const fmt = (n, digits = 2) => Number(n).toFixed(digits);
   const signed = (n, digits = 0) => `${n > 0 ? '+' : ''}${digits ? fmt(n, digits) : n}`;
@@ -368,16 +375,22 @@ export function mountModernHarmony(target, { topic, playChord, stopAudio, onExpe
   function renderEditor() {
     if (!editor || !model) return;
     const e = key => tr(EDIT[key]);
-    editor.replaceChildren(el('h4','',e('title')),el('p','mh-edit-note',e('intro')));
-    function commit(values) { apply({...state,...values}); }
-    function rowEditor(values, index, label, onChange, audition) {
+    replaceEditor(el('h4','',e('title')),el('p','mh-edit-note',e('intro')));
+    function commit(values, keepEditor = false) { apply({...state,...values}, '', keepEditor); }
+    function rowEditor(values, index, label, onChange, audition, rowCount) {
       const row = el('div','mh-editor-row'), input = el('input','mh-edit-pitch');
       input.value = values[index]; input.setAttribute('aria-label',label+' '+(index+1));
-      const update = () => { const next=[...values];next[index]=input.value;onChange(next); };
+      const update = () => {
+        if (rebuildingEditor || input.value === values[index]) return;
+        values[index] = input.value;
+        // Keep sibling controls mounted while the browser transfers focus from this input.
+        onChange(values, true);
+        if (model && rowCount() !== values.length) renderEditor();
+      };
       input.addEventListener('change',update);
       input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();update();}});
       const actions = el('div','mh-edit-actions');
-      actions.append(button('btn btn-secondary btn-sm',e('ear'),()=>{audition();onExperiment({...state}, {action:'note'});}));
+      actions.append(button('btn btn-secondary btn-sm',e('ear'),()=>{if (model) { audition();onExperiment({...state}, {action:'note'}); }}));
       const operation = (key,fn,disabled=false) => {const b=button('btn btn-ghost btn-sm',e(key),()=>{const next=[...values];fn(next);onChange(next);});b.disabled=disabled;actions.append(b);};
       operation('copy',list=>list.splice(index+1,0,values[index]),values.length>=16);
       operation('remove',list=>list.splice(index,1),values.length<=1);
@@ -385,6 +398,7 @@ export function mountModernHarmony(target, { topic, playChord, stopAudio, onExpe
       operation('down',list=>{[list[index+1],list[index]]=[list[index],list[index+1]];},index===values.length-1);
       if (topic==='nonfunctional') {
         for (const [key,delta] of [['shiftDown',-1],['shiftUp',1]]) actions.append(button('btn btn-ghost btn-sm',e(key),()=>{
+          if (!model) return;
           const list=[...values];list[index]=model.rows[index].notes.map(n=>noteLabel(n+delta)).join(' ');onChange(list);
         }));
       }
@@ -396,25 +410,25 @@ export function mountModernHarmony(target, { topic, playChord, stopAudio, onExpe
         return;
       }
       const values=String(state.chords).split('|').map(s=>s.trim());
-      const change=items=>commit({chords:items.join(' | ')});
-      values.forEach((value,i)=>rowEditor(values,i,w('chordName'),change,()=>player.play([{...model.events[i],at:0}],Number(state.bpm))));
+      const change=(items,keepEditor)=>commit({chords:items.join(' | ')},keepEditor);
+      values.forEach((_,i)=>rowEditor(values,i,w('chordName'),change,()=>player.play([{...model.events[i],at:0}],Number(state.bpm)),()=>model.rows.length));
       const add = button('btn btn-secondary btn-sm',e('add'),()=>change([...values,'C4 E4 G4']));add.disabled=values.length>=16;editor.append(add);
       const box=el('div','mh-symbol-input'), symbol=el('input');symbol.placeholder='Dm7';symbol.setAttribute('aria-label',e('symbol'));
       const addSymbol=()=>{try{const notes=chordSymbolNotes(symbol.value);if(values.length>=16)throw new ToolInputError('count','1…16');change([...values,notes.map(noteLabel).join(' ')]);}catch(error){const message=el('p','mh-error',tr(ERRORS[error.code]||ERRORS.config));message.setAttribute('role','alert');box.querySelector('.mh-error')?.remove();box.append(message);}};
       symbol.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();addSymbol();}});
       box.append(field(e('symbol'),symbol,'mh-field'),button('btn btn-secondary btn-sm',e('symbolAdd'),addSymbol));editor.append(box);
     } else if (topic==='atonality') {
-      const values=model.source.map(noteLabel),change=items=>commit({motif:items.join(' ')});
-      values.forEach((value,i)=>rowEditor(values,i,e('note'),change,()=>player.play([{frequencies:[hz(model.source[i])],at:0,duration:1,index:i,layer:'original'}],60)));
+      const values=model.source.map(noteLabel),change=(items,keepEditor)=>commit({motif:items.join(' ')},keepEditor);
+      values.forEach((_,i)=>rowEditor(values,i,e('note'),change,()=>player.play([{frequencies:[hz(model.source[i])],at:0,duration:1,index:i,layer:'original'}],60),()=>model.source.length));
       const add=button('btn btn-secondary btn-sm',e('add'),()=>change([...values,'C4']));add.disabled=values.length>=16;editor.append(add);
     } else {
       for(const lane of ['A','B']) {
         editor.append(el('h5','mh-editor-lane',lane+' · '+w(lane==='A'?'soloA':'soloB')));
         const key='pattern'+lane, values=String(state[key]).trim().split(/[\s,，;；]+/).filter(Boolean), data=model[lane==='A'?'a':'b'];
-        const change=items=>commit({[key]:items.join(' ')});
+        const change=(items,keepEditor)=>commit({[key]:items.join(' ')},keepEditor);
         // Convert each scale degree to an explicit pitch while retaining its duration.
         const pitches=values.map((_,i)=>(data.rows[i].midi===null?'r':noteLabel(data.rows[i].midi))+':'+data.rows[i].duration);
-        pitches.forEach((value,i)=>rowEditor(pitches,i,e('note')+' : '+e('beats'),change,()=>{const item=(lane==='A'?model.eventsA:model.eventsB).find(event=>event.index===i);if(item)player.play([{...item,at:0}],Number(state.bpm));}));
+        pitches.forEach((_,i)=>rowEditor(pitches,i,e('note')+' : '+e('beats'),change,()=>{const item=(lane==='A'?model.eventsA:model.eventsB).find(event=>event.index===i);if(item)player.play([{...item,at:0}],Number(state.bpm));},()=> (lane==='A'?model.a:model.b).rows.length / Number(state.repeats)));
         const add=button('btn btn-secondary btn-sm',e('add')+' · '+lane,()=>change([...pitches,(lane==='A'?'C3':'D5')+':1']));add.disabled=pitches.length>=16;editor.append(add);
       }
     }

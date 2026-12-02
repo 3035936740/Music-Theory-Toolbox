@@ -3,6 +3,7 @@
 // 返回 { drawn, satb }：drawn 表示谱表画出来了（上面那排和弦卡片就不用再显示），satb 是拼写好的四部和声（"送到五线谱"用）
 import { renderVisual as renderStaffVisual } from "./learn_visuals.js?v=20261008-beginner2";
 import { keyFifths } from "./staff_musicxml.js?v=20261003-x1";
+import { standardKeyFifths } from './staff_reading.js';
 import { checkSATB } from "./satb_check.js?v=20261004-r32";
 import { issueList, drawIssueMarks } from "./satb_marks.js?v=20261003-r31";
 
@@ -60,10 +61,12 @@ export function drawClassicalStaff(ctx, container, displaySymbol = (x) => x, aft
   const beats = Math.max(1, meterTop || 4);
   const arpDuration = meterBottom >= 16 ? "s" : meterBottom >= 8 ? "e" : "q";
   const labelAt = Math.floor((beats - 1) / 2);
+  const fifths = keyFifths(entries[0].segment.key, String(entries[0].segment.mode).includes('minor'));
   // 记下这次的四部和声（拼写好的音名），"送到五线谱"用
   classicalLastSatb = {
     chords: solved.voices.map((voice, col) => voice.map((midi) => spell(midi, entries[col].entry.notes || []))),
-    key: keyFifths(entries[0].segment.key, String(entries[0].segment.mode).includes('minor')),
+    // 编辑器只支持标准调号。理论调使用等音调号，各声部仍传入原始拼写及显式变音。
+    key: standardKeyFifths(fifths),
   };
   const notes = [];
   solved.voices.forEach((voice, col) => {

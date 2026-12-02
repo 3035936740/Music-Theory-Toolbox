@@ -13,6 +13,7 @@ import { EnhancedChordConverter, JazzBrain, ClassicalHarmonyConnector } from "./
 import * as lang from "./lang.js?v=20261010-boss1";
 import { drawClassicalStaff } from "./classical_staff.js?v=20261004-m5";
 import { renderChordConversion } from "./chord_convert_panel.js?v=20261009-audio1";
+import { el, escapeHtml } from "./module_kit.js";
 
 /**
  * 按需载入：各个工具面板的代码第一次用到时才下载（手机上首屏只下载必要的代码，打开快很多）。
@@ -947,7 +948,7 @@ document.addEventListener("DOMContentLoaded", () => {
       recommendations = brain.getChordRecommendations(v);
     } catch (e) {
       console.error("get chord scale failure:", e);
-      targetEl.innerHTML = `<div class="result-card">${window.__("parse_error") || "解析失败 "}${e.message}</div>`;
+      targetEl.replaceChildren(el('div', 'result-card', `${window.__("parse_error") || "解析失败 "}${e.message}`));
       return;
     }
 
@@ -1014,8 +1015,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // 卡片标题（和弦名 + 综合评分）
       const title = document.createElement("div");
       title.className = "card-title";
-      title.innerHTML = `${item.chord} 
-        <span class="score-badge">${window.__("sort_score") || "Score"}: ${item.score}</span>`;
+      title.append(`${item.chord} `, el('span', 'score-badge', `${window.__("sort_score") || "Score"}: ${item.score}`));
       card.appendChild(title);
 
       // 核心指标行
@@ -1238,7 +1238,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
     } catch (e) {
-      targetEl.innerHTML = `<h3>${window.__("other_error")}</h3><pre>${e.message}</pre>`;
+      targetEl.replaceChildren(el('h3', '', window.__("other_error")), el('pre', '', e.message));
     }
   }
 
@@ -1811,7 +1811,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderScaleDetail(container, root, scaleInfo, ms) {
     const rootIdx = ms.noteToVal ? ms.noteToVal[root] : conv.noteToIdx[root];
     if (rootIdx === undefined) {
-      container.innerHTML = `<div class="result-card">Invalid root: ${root}</div>`;
+      container.replaceChildren(el('div', 'result-card', `Invalid root: ${root}`));
       return;
     }
 
@@ -1954,7 +1954,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const scales = ms.get_scales_by_chord_family(familyName);
 
     if (!familyIntervals) {
-      container.innerHTML = `<div class="result-card">Family not found: ${familyName}</div>`;
+      container.replaceChildren(el('div', 'result-card', `Family not found: ${familyName}`));
       return;
     }
 
@@ -2235,7 +2235,6 @@ document.addEventListener("DOMContentLoaded", () => {
          }
          classicalChain = classicalSegments[classicalSegments.length - 1].symbols;
        }
-      const chainButtons = classicalChain.map((symbol, index) => `<button type="button" class="classical-chain-node" data-chain-index="${index}">${symbol}</button>${index < classicalChain.length - 1 ? "<span class=\"classical-chain-arrow\">→</span>" : ""}`).join("");
       const segmentFlow = classicalSegments.map((segment, segmentIndex) => {
         const segmentPalette = classical.getPalette(segment.key, segment.mode);
         const entries = new Map(segmentPalette.map(entry => [entry.symbol, entry]));
@@ -2244,8 +2243,8 @@ document.addEventListener("DOMContentLoaded", () => {
           const categoryLabel = entry ? localizeClassicalText(entry.category) : "";
           const labels = entry
             ? `<span class="classical-chain-function">${entry.symbol}</span><span class="classical-chain-roman">${entry.roman}</span><span class="classical-chain-chord">${entry.chord}</span><span class="classical-chain-category">${categoryLabel}</span>`
-            : `<span class="classical-chain-function">${symbol}</span>`;
-          return `<span class="classical-chain-node-wrap"><button type="button" class="classical-chain-node" data-symbol="${symbol}" data-segment-index="${segmentIndex}" data-chain-index="${index}" title="${entry ? `${entry.symbol} / ${entry.roman} / ${entry.chord} / ${categoryLabel}` : symbol}">${labels}</button><button type="button" class="classical-chain-single-play" data-single-segment-index="${segmentIndex}" data-single-chain-index="${index}" aria-label="${clt("cl_play")} ${entry ? `${entry.symbol} ${entry.chord}` : symbol}" title="${clt("cl_play_this_chord")}">►</button></span>${index < segment.symbols.length - 1 ? "<span class=\"classical-chain-arrow\">→</span>" : ""}`;
+            : `<span class="classical-chain-function">${escapeHtml(symbol)}</span>`;
+          return `<span class="classical-chain-node-wrap"><button type="button" class="classical-chain-node" data-symbol="${escapeHtml(symbol)}" data-segment-index="${segmentIndex}" data-chain-index="${index}" title="${escapeHtml(entry ? `${entry.symbol} / ${entry.roman} / ${entry.chord} / ${categoryLabel}` : symbol)}">${labels}</button><button type="button" class="classical-chain-single-play" data-single-segment-index="${segmentIndex}" data-single-chain-index="${index}" aria-label="${clt("cl_play")} ${escapeHtml(entry ? `${entry.symbol} ${entry.chord}` : symbol)}" title="${clt("cl_play_this_chord")}">►</button></span>${index < segment.symbols.length - 1 ? "<span class=\"classical-chain-arrow\">→</span>" : ""}`;
         }).join("");
         const keyLabelClass = segmentIndex ? "classical-chain-divider" : "classical-chain-key-start";
         return `<span class="${keyLabelClass}">│ Key=${segment.key} ${classicalModeLabel(segment.mode)} │</span>${nodes}`;
@@ -2428,7 +2427,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const paths = hasInput ? classical.findPaths(input, key, mode, 4, 8) : [];
       const pathBar = document.createElement("section");
       pathBar.className = "classical-paths result-card";
-      pathBar.innerHTML = `<div class="classical-palette-title">${clt("cl_paths_title")}</div><div class="classical-path-list">${paths.map((path, index) => `<button type="button" class="classical-path" data-path-index="${index}"><span>${path.symbols.join(" → ")}</span><small>${clt("cl_steps", { n: path.symbols.length - 1 })} · ${path.score.toFixed(1)}</small></button>`).join("")}</div>`;
+      pathBar.innerHTML = `<div class="classical-palette-title">${clt("cl_paths_title")}</div><div class="classical-path-list">${paths.map((path, index) => `<button type="button" class="classical-path" data-path-index="${index}"><span>${escapeHtml(path.symbols.join(" → "))}</span><small>${clt("cl_steps", { n: path.symbols.length - 1 })} · ${path.score.toFixed(1)}</small></button>`).join("")}</div>`;
       pathBar.querySelectorAll("[data-path-index]").forEach(button => button.addEventListener("click", () => {
         const selected = paths[Number(button.dataset.pathIndex)];
         classicalChain = selected.symbols;
@@ -2454,7 +2453,7 @@ document.addEventListener("DOMContentLoaded", () => {
         : targetMatchesCurrent
           ? `<div class="small-muted">${clt("cl_mod_same_key")}</div>`
           : modulationRoutes.length
-            ? modulationRoutes.map((route, index) => `<button type="button" class="classical-path modulation-path" data-modulation-index="${index}"><span>${route.sourceSymbols.join(" → ")} <b>│ Key=${route.targetKey} ${classicalModeLabel(route.targetMode)} │</b> ${route.targetSymbols.join(" → ")}</span><small>${clt("cl_pivot", { chord: route.pivot.chord })}</small></button>`).join("")
+            ? modulationRoutes.map((route, index) => `<button type="button" class="classical-path modulation-path" data-modulation-index="${index}"><span>${escapeHtml(route.sourceSymbols.join(" → "))} <b>│ Key=${route.targetKey} ${classicalModeLabel(route.targetMode)} │</b> ${escapeHtml(route.targetSymbols.join(" → "))}</span><small>${clt("cl_pivot", { chord: escapeHtml(route.pivot.chord) })}</small></button>`).join("")
             : `<div class="small-muted">${clt("cl_mod_no_pivot")}</div>`;
       modulationBar.innerHTML = `<div class="classical-palette-title">${clt("cl_mod_title", { target: modulationTargetLabel })}</div><div class="small-muted classical-modulation-hint">${clt("cl_mod_hint")}</div><div class="classical-path-list">${modulationBody}</div>`;
       modulationBar.querySelectorAll("[data-modulation-index]").forEach(button => button.addEventListener("click", () => {
@@ -2543,7 +2542,7 @@ document.addEventListener("DOMContentLoaded", () => {
       summary.className = "classical-summary result-card";
       const modeLabel = classicalModeLabel(mode);
       summary.innerHTML = report
-        ? `<div class="classical-summary-title">${key} ${modeLabel} · ${displayClassicalSymbol(report.current.symbol || input, true)}</div><div class="small-muted">${localizeClassicalText(report.constraints)}</div><div class="classical-current-meta">${localizeClassicalText(report.current.category || "unclassified")} · ${clt("cl_function")} ${report.current.function || "—"} · ${clt("cl_bass")} ${report.current.bass || report.current.notes?.[0] || "—"}</div>`
+        ? `<div class="classical-summary-title">${key} ${modeLabel} · ${escapeHtml(displayClassicalSymbol(report.current.symbol || input, true))}</div><div class="small-muted">${localizeClassicalText(report.constraints)}</div><div class="classical-current-meta">${localizeClassicalText(report.current.category || "unclassified")} · ${clt("cl_function")} ${report.current.function || "—"} · ${clt("cl_bass")} ${report.current.bass || report.current.notes?.[0] || "—"}</div>`
         : `<div class="classical-summary-title">${key} ${modeLabel}</div><div class="small-muted">${clt("cl_summary_empty")}</div>`;
       resultPane.appendChild(summary);
 
@@ -2595,7 +2594,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const voiceLabel = document.createElement('div'); voiceLabel.className = 'classical-meta'; voiceLabel.textContent = `B / T / A / S  ${(item.midiVoicing || []).map(midiName).join(' / ')}`; card.append(voiceLabel);
         card.querySelector('.classical-play').textContent = clt("cl_play_satb");
         card.querySelectorAll("[data-classical-note]").forEach(button => button.addEventListener("click", () => {
-          playChord([noteToFrequency(button.dataset.classicalNote)], 0.7);
+          const frequency = noteToFrequency(button.dataset.classicalNote);
+          if (frequency !== null) playChord([frequency], 0.7);
         }));
         list.appendChild(card);
       });
@@ -2645,7 +2645,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }));
       setClassicalView(hasInput ? classicalActiveView : "palette");
     } catch (error) {
-      targetEl.innerHTML = `<div class="result-card classical-error">${error.message}</div>`;
+      targetEl.replaceChildren(el('div', 'result-card classical-error', error.message));
     }
   }
 

@@ -7,7 +7,7 @@
 //   ref:omt2e-major-scales ref:omt2e-minor ref:wiki-key-signature ref:wiki-accidental ref:omt2e-rhythm ref:omt2e-simple-meter ref:omt2e-compound-meter ref:wiki-cent
 import {
   CLEFS, CLEF_ORDER, MNEMONICS, positionToPitch, pitchToPosition, describePosition, lineLetters, spaceLetters, pitchMidi, pitchLabel, LETTERS,
-  keySignatureLayout, KEY_NAMES, durationBeats, measureBeats, beamGroupBeats, layoutMeasures, resolveMeasure, spellInKey, centsFrequency, keyAlterations, decompose,
+  keySignatureLayout, KEY_NAMES, standardKeyFifths, durationBeats, measureBeats, beamGroupBeats, layoutMeasures, resolveMeasure, spellInKey, centsFrequency, keyAlterations, decompose,
 } from './staff_reading.js';
 import { checkSATB, groupFourPart } from './satb_check.js?v=20261004-r32';
 import { issueList, drawIssueMarks, RULES as SATB_RULES, PART_NAMES as SATB_PARTS } from './satb_marks.js?v=20261003-r31';
@@ -172,7 +172,7 @@ export function mountStaffReading(target, { playChord }) {
   let timers = [];
   try {
     const saved = JSON.parse(globalThis.localStorage?.getItem(STORE_KEY) || 'null');
-    if (saved?.voices) Object.assign(state, { clef: saved.clef || 'grand', key: saved.key || 0, meter: saved.meter || [4, 4], bpm: saved.bpm || 90, voices: saved.voices });
+    if (saved?.voices) Object.assign(state, { clef: saved.clef || 'grand', key: standardKeyFifths(Number(saved.key)), meter: saved.meter || [4, 4], bpm: saved.bpm || 90, voices: saved.voices });
   } catch (_) { /* ignore */ }
   const save = () => { try { globalThis.localStorage?.setItem(STORE_KEY, JSON.stringify({ clef: state.clef, key: state.key, meter: state.meter, bpm: state.bpm, voices: state.voices })); } catch (_) { /* ignore */ } };
   const clefList = () => (state.clef === 'grand' ? ['treble', 'bass'] : [state.clef]);
@@ -1243,7 +1243,7 @@ export function mountStaffReading(target, { playChord }) {
       if (incoming?.voices) {
         snapshot();
         Object.assign(state, {
-          clef: incoming.clef || 'grand', key: Number(incoming.key) || 0, meter: incoming.meter || [4, 4], bpm: incoming.bpm || state.bpm,
+          clef: incoming.clef || 'grand', key: standardKeyFifths(Number(incoming.key)), meter: incoming.meter || [4, 4], bpm: incoming.bpm || state.bpm,
           voices: [incoming.voices[0] || [], incoming.voices[1] || []], selected: null, picked: false,
         });
         save();

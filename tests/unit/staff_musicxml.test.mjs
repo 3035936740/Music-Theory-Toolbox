@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scoreToMusicXML, keyFifths } from '../../src/staff_musicxml.js';
+import { standardKeyFifths } from '../../src/staff_reading.js';
 
 const note = (letter, octave, extra = {}) => ({ letter, octave, alter: null, cents: 0, ...extra });
 
@@ -32,4 +33,31 @@ test('key signatures from tonic names', () => {
   assert.equal(keyFifths('A', true), 0);
   assert.equal(keyFifths('c', true), -3);
   assert.equal(keyFifths('F#'), 6);
+});
+
+test('each standard major and minor key exports the expected fifths', () => {
+  const major = ['Cb', 'Gb', 'Db', 'Ab', 'Eb', 'Bb', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#'];
+  const minor = ['Ab', 'Eb', 'Bb', 'F', 'C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#', 'G#', 'D#', 'A#'];
+  for (const [names, isMinor] of [[major, false], [minor, true]]) {
+    names.forEach((name, index) => {
+      const key = keyFifths(name, isMinor);
+      assert.equal(key, index - 7, name);
+      const xml = scoreToMusicXML({ key, clefs: ['treble'], voices: [[]] });
+      assert.ok(xml.includes(`<key><fifths>${index - 7}</fifths></key>`));
+    });
+  }
+});
+
+test('tonic spelling handles unicode, case, theoretical and invalid keys', () => {
+  assert.equal(keyFifths('  d♯ ', true), 6);
+  assert.equal(keyFifths('a♭', true), -7);
+  assert.equal(keyFifths('eB'), -3);
+  assert.equal(keyFifths('D♭', true), -8);
+  assert.equal(keyFifths('G#'), 8);
+  assert.equal(standardKeyFifths(keyFifths('D♭', true)), 4);
+  assert.equal(standardKeyFifths(keyFifths('G#')), -4);
+  assert.throws(() => scoreToMusicXML({ key: -8, clefs: ['treble'], voices: [[]] }), RangeError);
+  for (const name of ['', 'H', 'C4', 'C major', null, 3, 'constructor']) {
+    assert.throws(() => keyFifths(name), RangeError);
+  }
 });

@@ -3,6 +3,7 @@
 // 连音线同时写 <tie>（发声）和 <tied>（显示）；<alter> 可以是小数（0.5 = 升四分之一音），所以音分偏移按 音分 / 100 写进 alter
 // ref:w3c-musicxml
 import { layoutMeasures, resolveMeasure, measureBeats } from './staff_reading.js';
+import { parseNote } from './pitch_spelling.js';
 
 const DIVISIONS = 16; // 双附点十六分音符也是整数
 const TYPE = { w: 'whole', h: 'half', q: 'quarter', e: 'eighth', s: '16th' };
@@ -16,6 +17,7 @@ const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').
  * @returns {string} MusicXML 文本
  */
 export function scoreToMusicXML({ clefs, voices, key = 0, meter = [4, 4], bpm = 90, title = 'Staff' }) {
+  if (!Number.isInteger(key) || Math.abs(key) > 7) throw new RangeError('MusicXML score key must be an integer from -7 to 7');
   const capacity = measureBeats(meter);
   const laid = clefs.map((_, v) => {
     const measures = layoutMeasures(voices[v] || [], meter);
@@ -94,12 +96,12 @@ export function scoreToMusicXML({ clefs, voices, key = 0, meter = [4, 4], bpm = 
   return lines.join('\n');
 }
 
-/** 调名（如 'Eb'、'f#'）+ 大小调 → 调号里的升降号数（升为正、降为负） */
-const MAJOR_FIFTHS = { C: 0, G: 1, D: 2, A: 3, E: 4, B: 5, 'F#': 6, 'C#': 7, F: -1, Bb: -2, Eb: -3, Ab: -4, Db: -5, Gb: -6, Cb: -7 };
+// 每升高主音一个半音（保留字母拼写），五度圈向升号方向移动七格。
+const NATURAL_MAJOR_FIFTHS = { C: 0, G: 1, D: 2, A: 3, E: 4, B: 5, F: -1 };
+/** 保留理论调号的五度数（例如 D♭ 小调为 -8）；未知主音抛出 RangeError。 */
 export function keyFifths(tonic, minor = false) {
-  const name = String(tonic).trim().replace('♯', '#').replace('♭', 'b');
-  const normal = name.charAt(0).toUpperCase() + name.slice(1);
-  const major = MAJOR_FIFTHS[normal];
-  if (major === undefined) return 0;
-  return minor ? major - 3 : major;
+  const name = typeof tonic === 'string' ? tonic.trim().toLowerCase() : '';
+  const pitch = parseNote(name);
+  if (!pitch) throw new RangeError(`Invalid key tonic: ${String(tonic)}`);
+  return NATURAL_MAJOR_FIFTHS[pitch.letter] + 7 * pitch.accidental - (minor ? 3 : 0);
 }

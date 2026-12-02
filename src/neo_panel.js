@@ -4,6 +4,7 @@ import { mountNeoCanvas } from "./neo_canvas.js?v=20261001-ui";
 import { mountHarmonyWheel } from "./harmony_connections_ui.js?v=20260915-2";
 import { renderTonnetz, renderTower, renderChordStaff, neoViewText } from "./neo_views.js?v=20261004-m5";
 import { harmonyNeighborhood, mergeConnectionGraphs } from "./harmony_connections.js?v=20260915-2";
+import { el, escapeHtml } from "./module_kit.js";
 
 /**
  * 绑定新里曼面板的"运行"和"找路径"按钮
@@ -46,7 +47,7 @@ export function initNeoPanel({ brain }) {
         geometric = brain.nrt.getGeometricNeighbors(v);
       } catch (e) {
         if (neoCurrentView !== 'all') {
-          targetEl.innerHTML = `<div class="result-card">${window.__("chord_parse_error")}: ${e.message}</div>`;
+          targetEl.replaceChildren(el('div', 'result-card', `${window.__("chord_parse_error")}: ${e.message}`));
           return;
         }
       }
@@ -540,7 +541,7 @@ export function initNeoPanel({ brain }) {
     try {
       paths = brain.nrt.findPath(chordA, chordB, maxSteps);
     } catch (e) {
-      targetEl.innerHTML = `<div class="result-card">${e.message}</div>`;
+      targetEl.replaceChildren(el('div', 'result-card', e.message));
       return;
     }
 
@@ -552,7 +553,7 @@ export function initNeoPanel({ brain }) {
       noPath.innerHTML = `
       <div class="path-empty-mark" aria-hidden="true">✕</div>
       <div class="small-muted">${window.__("neo_path_no_path") || "No connection path found"}</div>
-      <div class="path-empty-route">${chordA}<span aria-hidden="true">→</span>${chordB}</div>
+      <div class="path-empty-route">${escapeHtml(chordA)}<span aria-hidden="true">→</span>${escapeHtml(chordB)}</div>
       <div class="small-muted">(${window.__("neo_path_steps") || "max"}: ${maxSteps} ${window.__("neo_path_steps") || "steps"})</div>
     `;
       targetEl.appendChild(noPath);

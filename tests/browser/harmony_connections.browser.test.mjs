@@ -31,22 +31,25 @@ test('harmonic connection panel contains nested neo views, wheel reference and c
       const errors = []; page.on('pageerror', error => errors.push(error.message));
       await page.goto(`http://127.0.0.1:${server.address().port}/`);
       await page.locator('.feature-btn[data-feature="neo"]').click();
-      await page.locator('.neo-view-switch').waitFor();
+      const mainViews = page.locator('.neo-view-switch:not(.neo-subview)');
+      await mainViews.waitFor();
       assert.equal(await page.locator('#nav_neo').innerText(), '和声连接论');
       assert.equal(await page.locator('.neo-view-group > span').innerText(), '新里曼理论');
       assert.equal(await page.locator('.neo-view-group button').count(), 2);
-      assert.equal(await page.locator('.neo-view-switch button').count(), 4);
+      assert.equal(await mainViews.locator('button').count(), 4);
+      assert.ok(await page.locator('.neo-subview button:visible').count() > 0);
       await page.locator('.neo-view-switch button[data-view="harmony"]').click();
       assert.equal(await page.locator('.harmony-wheel-node').count(), 60);
       assert.equal(await page.locator('.harmony-wheel-reference img').evaluate(async img => {
         await img.decode(); return img.naturalWidth > 600;
       }), true);
+      assert.equal(await page.locator('.harmony-wheel-reference a').getAttribute('target'), '_blank');
       assert.match(await page.locator('.harmony-wheel-intro').innerText(), /五度环/);
       assert.match(await page.locator('.harmony-wheel-caveat').innerText(), /重叠箭头/);
       assert.equal(await page.locator('.harmony-wheel-edge').count(), 180);
       assert.match(await page.locator('.harmony-wheel-count').innerText(), /180 条连接/);
       const edgePairs = await page.locator('.harmony-wheel-edge title').allTextContents();
-      for (const pair of ['G7 7th-upper° B°', 'E7 7th-fifth° B°', 'E° dim-third-cycle G#°']) {
+      for (const pair of ['G7 ↔ B° · 7th-upper°', 'E7 ↔ B° · 7th-fifth°', 'E° ↔ G#° · dim-third-cycle']) {
         assert(edgePairs.includes(pair), pair);
       }
       if (process.env.JAZZ_COMPASS_CAPTURE) await page.screenshot({ path: process.env.JAZZ_COMPASS_CAPTURE, fullPage: true });
