@@ -220,6 +220,62 @@ test('Side-A map scroll starts at the top, accelerates, then slows and stops at 
   } finally { await browser.close(); }
 });
 
+test('B-side module failure keeps the map usable and reload can recover without losing progress', options, async () => {
+  const browser = await require(pw).chromium.launch({ executablePath: chrome });
+  try {
+    for (const savedSide of ['a', 'b']) {
+      const { page, context } = await setup(browser);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      const progress = JSON.stringify({ xp: 120, units: { 'b:B1-1': { done: true, grade: 'A+' } } });
+      await page.addInitScript(({ savedSide, progress }) => {
+        if (!localStorage.getItem('jc-learn-side')) {
+          localStorage.setItem('jc-learn-side', JSON.stringify(savedSide));
+          localStorage.setItem('jc-learn-progress', progress);
+        }
+      }, { savedSide, progress });
+      let requested, release;
+      const fetching = new Promise((resolve) => { requested = resolve; });
+      const blocked = new Promise((resolve) => { release = resolve; });
+      const dependency = /\/src\/sideb_exam_tasks\.js(?:\?|$)/;
+      await page.route(dependency, async (route) => {
+        requested();
+        await blocked;
+        await route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Fallback</title>' });
+      });
+
+      await page.goto(`${base}#learn`);
+      const root = rootOf(page);
+      const map = root.locator('.learn');
+      const entry = root.locator('.sideb-entry');
+      if (savedSide === 'a') await entry.click();
+      await fetching;
+      await root.getByRole('status').filter({ hasText: 'Loading Side B' }).waitFor();
+      assert.equal(await map.evaluate((node) => node.inert || node.classList.contains('flip-out')), false);
+      if (savedSide === 'a') assert.equal(await entry.isDisabled(), true);
+      release();
+      await root.getByRole('alert').filter({ hasText: 'Side B couldn’t load' }).waitFor();
+      assert.equal(await map.evaluate((node) => node.inert || node.classList.contains('flip-out')), false);
+      await root.locator('.learn-chapters').waitFor();
+      assert.equal(await entry.isEnabled(), true);
+      assert.equal(await page.evaluate(() => localStorage.getItem('jc-learn-progress')), progress);
+
+      await page.unroute(dependency);
+      const reloaded = page.waitForEvent('domcontentloaded');
+      await root.getByRole('button', { name: 'Reload page' }).click();
+      await reloaded;
+      await entry.click();
+      await root.locator('.sideb-book').waitFor();
+      await page.waitForFunction(() => !document.querySelector('#panel-learn-body .learn').inert);
+      assert.equal(await root.locator('.learn-sideb-load').count(), 0);
+      assert.equal(await page.evaluate(() => localStorage.getItem('jc-learn-progress')), progress);
+      assert.deepEqual(errors, []);
+      await context.close();
+    }
+  } finally { await browser.close(); }
+});
+
 test('A and B maps locate unfinished and completed lessons independently after exit, flip and reload', options, async () => {
   const browser = await require(pw).chromium.launch({ executablePath: chrome });
   try {

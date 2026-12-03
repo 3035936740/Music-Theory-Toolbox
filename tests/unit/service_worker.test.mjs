@@ -17,8 +17,12 @@ function harness() {
   const network = async (request, options) => {
     requests.push({ url: request.url, cache: options?.cache ?? request.cache });
     if (!online) throw new Error('offline');
-    const body = files.get(request.url.slice(scope.length));
-    const response = new Response(body ?? 'Not found', { status: body === undefined ? 404 : 200 });
+    const file = files.get(request.url.slice(scope.length));
+    const body = typeof file === 'string' ? file : file?.body;
+    const response = new Response(body ?? 'Not found', {
+      status: file?.status ?? (body === undefined ? 404 : 200),
+      ...(file?.type && { headers: { 'Content-Type': file.type } }),
+    });
     Object.defineProperty(response, 'type', { value: 'basic' });
     return response;
   };
@@ -98,7 +102,7 @@ test('workers precache the shell, isolate versions and refresh same-URL media', 
 test('cache writes extend the FetchEvent lifetime without delaying the response', async () => {
   const h = harness();
   h.start();
-  h.files.set('tool.js', 'script');
+  h.files.set('tool.js', { body: 'script', type: 'application/javascript' });
   let release;
   h.gateWrites(new Promise((resolve) => { release = resolve; }));
   const hit = h.fetch('tool.js');
@@ -109,4 +113,45 @@ test('cache writes extend the FetchEvent lifetime without delaying the response'
   release();
   await hit.done;
   assert.equal(await store.get(urlOf('tool.js')).text(), 'script');
+});
+
+test('HTML fallback replies cannot replace valid JavaScript or survive a worker upgrade', async () => {
+  const h = harness();
+  const correct = 'export const ready = true;';
+  const html = { body: '<!doctype html><title>Site fallback</title>', type: 'text/html; charset=utf-8' };
+  const script = 'src/sideb_ui.js?v=1';
+  const missing = 'src/sideb_exam_tasks.js';
+  h.start();
+  await h.dispatch('install').done;
+  const [name, cache] = [...h.stores.entries()][0];
+  h.files.set(script, { body: correct, type: 'Text/JavaScript; charset=utf-8' });
+  const first = h.fetch(script);
+  await first.done;
+  assert.equal(await (await first.response).text(), correct);
+  assert.equal(h.requests.at(-1).cache, 'no-cache');
+
+  h.files.set(script, html);
+  const stale = h.fetch(script);
+  assert.equal(await (await stale.response).text(), correct);
+  await stale.done;
+  assert.equal(await cache.get(urlOf(script)).clone().text(), correct);
+
+  h.files.set(missing, html);
+  const fail = h.fetch(missing);
+  const response = await fail.response;
+  assert.equal(response.status, 502);
+  assert.match(response.headers.get('Content-Type'), /^text\/plain/);
+  await fail.done;
+  assert.deepEqual(h.requests.slice(-2).map(({ cache }) => cache), ['no-cache', 'reload']);
+  assert.equal(cache.has(urlOf(missing)), false);
+
+  // An older worker stored both the valid module and a different fallback response.
+  cache.set(urlOf(missing), new Response(html.body, { headers: { 'Content-Type': html.type } }));
+  h.start(worker.replace(/const CACHE_VERSION = \d+;/, `const CACHE_VERSION = ${Number(name.split('v').at(-1)) + 1};`));
+  await h.dispatch('install').done;
+  await h.dispatch('activate').done;
+  assert.equal([...h.stores.values()][0].has(urlOf(missing)), false);
+  h.setOnline(false);
+  assert.equal(await (await h.fetch(script).response).text(), correct);
+  assert.equal((await h.fetch(missing).response).status, 503);
 });

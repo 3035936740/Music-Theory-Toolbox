@@ -47,7 +47,7 @@ const TEXT = {
   zh: {
     title: '乐理闯关', subtitle: '每个主关都有 4 个进阶关和 1 个综合测验。',
     streak: (n) => `连续 ${n} 天`, stars: (n) => `${n} 颗星`, xp: (n) => `${n} 经验`, done: (a, b) => `主关已完成 ${a} / ${b}`, branchDone: (a, b) => `进阶 ${a} / ${b}`,
-    sideB: '翻面 · Side-B', sideBCount: (n) => `${n} 关可玩`, sideBNews: (n) => `B 面新开放 ${n} 关`, sideBExt: '扩展关', sideBNewsNote: '刚学过的内容，B 面会扒开来看为什么成立、怎么用。点一关，翻到它那一页。',
+    sideB: '翻面 · Side-B', sideBLoading: '正在加载 B 面…', sideBLoadError: 'B 面暂时打不开。可以留在 A 面，或重新加载页面再试。', reload: '重新加载页面', sideBCount: (n) => `${n} 关可玩`, sideBNews: (n) => `B 面新开放 ${n} 关`, sideBExt: '扩展关', sideBNewsNote: '刚学过的内容，B 面会扒开来看为什么成立、怎么用。点一关，翻到它那一页。',
     revealTitle: '这张唱片还有 B 面', revealLines: ['A 面帮你画出整张乐理地图；B 面把学过的东西扒开，看看为什么成立、怎么用、在真实音乐里怎么出现。', 'A 面学到哪里，B 面就开放到哪里——第一章的 B 面现在可以翻开了，后面的会随着你在 A 面的进度一关一关打开。', 'A 面的结业挑战和 EX 结业挑战，是 B 面终点那两场 Final 的钥匙。'], revealGo: '翻面看看', revealLater: '先留在 A 面',
     continue: '继续闯关', start: '开始', restart: '重新开始', replay: '再玩一次', locked: '先完成前一关就能解锁', unlockAll: '我有基础，全部解锁', relock: '恢复按顺序解锁',
     tool: (name) => `去工具：${name}`, openTool: (name) => `打开「${name}」看看`, close: '退出', sfxOn: '答题音效：开（点一下关闭）', sfxOff: '答题音效：关（点一下打开）', check: '检查', next: '继续', more: '嗯，然后呢？', gotIt: '明白了，继续',
@@ -70,7 +70,7 @@ const TEXT = {
   ja: {
     title: '音楽理論チャレンジ', subtitle: '各メインステージには 4 つの発展ステージと総合テストがあります。',
     streak: (n) => `${n} 日連続`, stars: (n) => `星 ${n}`, xp: (n) => `${n} XP`, done: (a, b) => `メイン ${a} / ${b} クリア`, branchDone: (a, b) => `発展 ${a} / ${b}`,
-    sideB: '裏返す · Side-B', sideBCount: (n) => `${n} ステージ遊べる`, sideBNews: (n) => `B 面に新しく ${n} ステージ`, sideBExt: '拡張ステージ', sideBNewsNote: '学んだばかりの内容を、B 面ではなぜ成り立つか・どう使うかまで掘り下げる。ステージを押すと、そのページへ。',
+    sideB: '裏返す · Side-B', sideBLoading: 'B 面を読み込み中…', sideBLoadError: 'B 面を開けませんでした。A 面を使い続けるか、ページを再読み込みしてお試しください。', reload: 'ページを再読み込み', sideBCount: (n) => `${n} ステージ遊べる`, sideBNews: (n) => `B 面に新しく ${n} ステージ`, sideBExt: '拡張ステージ', sideBNewsNote: '学んだばかりの内容を、B 面ではなぜ成り立つか・どう使うかまで掘り下げる。ステージを押すと、そのページへ。',
     revealTitle: 'このレコードには B 面がある', revealLines: ['A 面は楽理の地図全体を描く。B 面は学んだことを開いて、なぜ成り立つのか、どう使うのか、実際の音楽にどう現れるのかを見る。', 'A 面で学んだところまで B 面が開いていく——第 1 章の B 面がもう開ける。続きは A 面の進み具合に合わせて一つずつ開く。', 'A 面の修了チャレンジと EX 修了チャレンジは、B 面の終点にある二つのファイナルの鍵。'], revealGo: '裏返してみる', revealLater: 'まず A 面に残る',
     continue: '続きから', start: 'スタート', restart: '最初から', replay: 'もう一度', locked: '前のステージをクリアすると解放', unlockAll: '経験者なのですべて解放', relock: '順番どおりに戻す',
     tool: (name) => `ツールへ：${name}`, openTool: (name) => `「${name}」を開いてみる`, close: '終了', sfxOn: '効果音：オン（クリックでオフ）', sfxOff: '効果音：オフ（クリックでオン）', check: 'チェック', next: '次へ', more: 'うん、それで？', gotIt: 'わかった、次へ',
@@ -93,7 +93,7 @@ const TEXT = {
   en: {
     title: 'Theory Quest', subtitle: 'Each main level has four advanced levels and a mixed test.',
     streak: (n) => `${n}-day streak`, stars: (n) => `${n} stars`, xp: (n) => `${n} XP`, done: (a, b) => `${a} / ${b} main levels`, branchDone: (a, b) => `Advanced ${a} / ${b}`,
-    sideB: 'Flip to Side-B', sideBCount: (n) => `${n} playable`, sideBNews: (n) => `${n} new on Side B`, sideBExt: 'extension', sideBNewsNote: 'What you just learned, Side B opens up: why it works and how to use it. Pick a level to turn to its page.',
+    sideB: 'Flip to Side-B', sideBLoading: 'Loading Side B…', sideBLoadError: 'Side B couldn’t load. You can stay on Side A or reload the page to try again.', reload: 'Reload page', sideBCount: (n) => `${n} playable`, sideBNews: (n) => `${n} new on Side B`, sideBExt: 'extension', sideBNewsNote: 'What you just learned, Side B opens up: why it works and how to use it. Pick a level to turn to its page.',
     revealTitle: 'This record has a Side B', revealLines: ['Side A draws the whole map of music theory; Side B opens up what you have learned — why it works, how to use it, where it shows up in real music.', 'Side B opens as far as you have learned on Side A — chapter 1 of Side B is ready now, and the rest opens level by level as you go on Side A.', 'The Side-A final challenge and EX final challenge are the keys to the two Finals at the end of Side B.'], revealGo: 'Flip it over', revealLater: 'Stay on Side A for now',
     continue: 'Continue', start: 'Start', restart: 'Restart', replay: 'Play again', locked: 'Finish the previous level to unlock', unlockAll: 'I know the basics — unlock all', relock: 'Back to step-by-step',
     tool: (name) => `Open tool: ${name}`, openTool: (name) => `Open “${name}” to see it`, close: 'Quit', sfxOn: 'Answer sounds: on (click to mute)', sfxOff: 'Answer sounds: off (click to turn on)', check: 'Check', next: 'Continue', more: 'And then?', gotIt: 'Got it, continue',
@@ -171,7 +171,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
   const questionPlayback = createLessonPlayback({playChord});
   const stop = () => { timers.forEach(clearTimeout); timers = []; questionPlayback.stop(); guidePlayback.stop(); };
   // 离开学习页（切到别的面板）：停止声音，并关掉挂在 body 上的选关卡片（否则"开始"按钮会留在别的页面上）
-  target.addEventListener('toolbox-stop', () => { stop(); sideB?.stop?.(); closeSheets(); });
+  target.addEventListener('toolbox-stop', () => { stop(); sideB?.stop?.(); closeSheets(); cancelSideBLoad(); });
   const toolName = (feature) => globalThis.window?.__?.(`nav_${feature}`) || feature;
   const refLinks = (card) => [].concat(card.ref ?? []).map((id) => cite(sourceList(id), id));
   const notifyResume = () => globalThis.window?.dispatchEvent?.(new globalThis.window.CustomEvent('learn-resume-change'));
@@ -241,6 +241,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
   const unlockView = () => (debugEnabled() ? { ...progress, unlockAll: true } : progress);
   const SIDE_KEY = 'jc-learn-side';
   let sideB = null;
+  let sideBLoad = null;
   /**
    * Side-B 开放：A 面第一章的章节测试通过（和 sideb_engine.SIDEB_OPEN_KEY 相同；旧存档 EX 结业挑战已通关的也算），或者调试模式。
    * 之后 B 面按 A 面学过的内容逐步开放（sideb_engine.bLevelMissing）；A 面的"全部解锁"只管 A 面，不开放 Side-B。
@@ -965,6 +966,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
         : info.slot === 0 || isLevelUnlocked(UNITS, index, info.slot, unlockView());
       if (!open) { renderMap(); return; }
     }
+    cancelSideBLoad();
     closeSheets();
     const record = loadResume();
     if (record && record.key !== key) { clearResume(); notifyResume(); }
@@ -1771,6 +1773,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
   target.sideBSession = () => sideB?.session ?? null;
   target.resume = () => {
     closeSheets();
+    cancelSideBLoad();
     if (sideB) flipBack(false);
     const record = loadResume();
     if (!record?.session) { renderMap(); return false; }
@@ -1783,6 +1786,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
   };
   target.showLearnMap = () => {
     closeSheets();
+    if (sideBLoad) return;
     if (sideB) sideB.restoreMapPosition();
     else if (session) exitLevel();
     else if (root.querySelector('.learn-chapters')) restoreMapPosition();
@@ -1793,42 +1797,86 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
   const readSide = () => { try { return JSON.parse(globalThis.localStorage?.getItem(SIDE_KEY) || '"a"') === 'b' ? 'b' : 'a'; } catch (_) { return 'a'; } };
   const writeSide = (side) => { try { globalThis.localStorage?.setItem(SIDE_KEY, JSON.stringify(side)); } catch (_) { /* 无痕模式等 */ } };
   /** 整张地图翻过去：先转到侧面，换成另一面的内容，再转回来（减少动态效果时直接切换） */
-  function flipTo(render) {
-    const animate = !reducedMotion() && root.isConnected;
-    if (!animate) { render(); return Promise.resolve(); }
-    root.classList.add('flip-out');
-    return new Promise((done) => setTimeout(() => {
-      Promise.resolve(render()).then(() => {
-        root.classList.remove('flip-out');
-        root.classList.add('flip-in');
-        // 翻面动画进行时页面是转着的，量出来的位置不对（小路会变成一条直线）：翻完再重画一次
-        setTimeout(() => { root.classList.remove('flip-in'); if (!sideB && !session) drawTrails(); done(); }, 320);
-      });
-    }, 220));
+  async function flipTo(render) {
+    if (reducedMotion() || !root.isConnected) { render(); return; }
+    root.inert = true;
+    try {
+      root.classList.add('flip-out');
+      await new Promise((done) => setTimeout(done, 220));
+      render();
+      root.classList.remove('flip-out');
+      root.classList.add('flip-in');
+      await new Promise((done) => setTimeout(done, 320));
+    } finally {
+      root.classList.remove('flip-out', 'flip-in');
+      root.inert = false;
+      if (!sideB && !session) drawTrails();
+    }
   }
-  function showSideB(then, { animate = true } = {}) {
+  function cancelSideBLoad() {
+    const load = sideBLoad;
+    if (!load) return;
+    sideBLoad = null;
+    load.status.remove();
+    if (load.entry) load.entry.disabled = false;
+  }
+  async function showSideB(then, { animate = true } = {}) {
     if (!sideBOpen()) { renderMap(); return; }
     stop(); closeSheets();
     if (sideB) { then?.(sideB); return; }
-    const mount = () => import('./sideb_ui.js?v=20261011-dual1').then(({ mountSideB }) => {
-      writeSide('b');
-      root.classList.add('is-side-b');
-      sideB = mountSideB(root, {
-        playChord,
-        stopAudio,
-        onFlipBack: () => flipTo(() => flipBack()),
-        openA: (id) => { flipBack(false); target.openUnit(id); },
-        aTitle: (id) => tx((UNITS.find((u) => u.id === id) || SIDES.find((side) => side.id === id))?.title) || id,
-        // 去工具：B 面关卡对应的 A 面关卡用到的工具（含 extraTools），以及节点上单独写的工具
-        toolsFor: (ids) => { const seen = new Set(); return ids.flatMap((id) => { const u = UNITS.find((x) => x.id === id) || SIDES.find((x) => x.id === id); return u ? unitTools(u) : []; }).filter((x) => { const k = `${x.feature}|${x.q || ''}`; if (seen.has(k)) return false; seen.add(k); return true; }); },
-        toolName,
-        openTool: (feature, query) => goToTool(feature, query),
-        progressView: () => { progress = loadProgress(); return sideBView(); },
-      });
-      then?.(sideB);
-    });
-    if (sideB || !animate) { mount(); return; }
-    flipTo(mount);
+    if (sideBLoad) {
+      if (then) sideBLoad.open = then;
+      return;
+    }
+    root.querySelector('.learn-sideb-load')?.remove();
+    const hadView = root.hasChildNodes();
+    const status = el('div', 'learn-sideb-load');
+    const loading = el('p', 'learn-muted', t.sideBLoading);
+    loading.setAttribute('role', 'status');
+    status.appendChild(loading);
+    const entry = root.querySelector('.sideb-entry');
+    if (entry) entry.disabled = true;
+    const load = { status, entry, open: then };
+    sideBLoad = load;
+    (root.querySelector('.learn-hero') || root).appendChild(status);
+
+    try {
+      // Keep the current face visible while the lazy module and its dependencies load.
+      const { mountSideB } = await import('./sideb_ui.js?v=20261203-load');
+      if (sideBLoad !== load) return;
+      const mount = () => {
+        if (sideBLoad !== load) return;
+        root.classList.add('is-side-b');
+        sideB = mountSideB(root, {
+          playChord,
+          stopAudio,
+          onFlipBack: () => flipTo(() => flipBack()),
+          openA: (id) => { flipBack(false); target.openUnit(id); },
+          aTitle: (id) => tx((UNITS.find((u) => u.id === id) || SIDES.find((side) => side.id === id))?.title) || id,
+          // 去工具：B 面关卡对应的 A 面关卡用到的工具（含 extraTools），以及节点上单独写的工具
+          toolsFor: (ids) => { const seen = new Set(); return ids.flatMap((id) => { const u = UNITS.find((x) => x.id === id) || SIDES.find((x) => x.id === id); return u ? unitTools(u) : []; }).filter((x) => { const k = `${x.feature}|${x.q || ''}`; if (seen.has(k)) return false; seen.add(k); return true; }); },
+          toolName,
+          openTool: (feature, query) => goToTool(feature, query),
+          progressView: () => { progress = loadProgress(); return sideBView(); },
+        });
+        load.open?.(sideB);
+        writeSide('b');
+      };
+      if (animate) await flipTo(mount);
+      else mount();
+    } catch (error) {
+      if (sideBLoad !== load) return;
+      console.warn('Side B failed to load', error);
+      cancelSideBLoad();
+      if (!hadView || root.classList.contains('is-side-b')) flipBack();
+      else writeSide('a');
+      const message = el('p', 'learn-note is-bad', t.sideBLoadError);
+      message.setAttribute('role', 'alert');
+      status.replaceChildren(message, button('learn-link', t.reload, () => globalThis.location?.reload()));
+      (root.querySelector('.learn-hero') || root).appendChild(status);
+    } finally {
+      if (sideBLoad === load) cancelSideBLoad();
+    }
   }
   function flipBack(render = true) {
     sideB?.stop?.();

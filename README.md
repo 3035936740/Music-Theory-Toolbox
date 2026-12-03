@@ -75,6 +75,8 @@ Over **HTTPS** or **localhost**, the web manifest and `sw.js` enable installatio
 
 Bump `CACHE_VERSION` in `sw.js` when deploying changes to the offline shell or assets. Cache names include the deployment scope. Activation carries previously fetched resources forward as offline fallbacks, then removes earlier caches for that scope and the original `jc-toolbox-v1` cache. Learning progress and settings live in `localStorage`, independently of service worker caches. LAN HTTP addresses and `file://` run without service worker support.
 
+Serve JavaScript modules with a JavaScript MIME type such as `text/javascript`. Return HTTP 404 for missing static assets so an HTML route fallback cannot look like a successful script response. The worker checks module response types before caching them. If a module returns successful HTML, the worker retries once bypassing the browser cache and can fall back to a valid cached copy.
+
 ### Audio and exports
 
 - Piano and drum samples use synthesis while the sample is unavailable. Playback coalesces pending loads, retries network or decoding failures after a 3-second cooldown, and reuses successfully decoded buffers.

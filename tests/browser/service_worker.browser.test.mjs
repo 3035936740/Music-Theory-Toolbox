@@ -12,9 +12,11 @@ const { JAZZ_COMPASS_PLAYWRIGHT: pw, JAZZ_COMPASS_BROWSER: chrome } = process.en
 const source = readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
 const originalVersion = Number(source.match(/const CACHE_VERSION = (\d+);/)[1]);
 
-test('a real service worker refreshes media, installs a new cache version and preserves local progress', { skip: !pw || !chrome, timeout: 45000 }, async () => {
+test('a real service worker refreshes media, rejects HTML as modules and preserves local progress on upgrade', { skip: !pw || !chrome, timeout: 45000 }, async () => {
   let version = originalVersion;
   let media = 'first';
+  let deployFallback = false;
+  let transientFallbacks = 0;
   let online = true;
   const server = createServer((req, res) => {
     if (!online) { res.destroy(); return; }
@@ -32,6 +34,17 @@ test('a real service worker refreshes media, installs a new cache version and pr
       case '/toolbox/manifest.webmanifest':
       case '/toolbox/icon.svg':
         res.end('shell asset');
+        break;
+      case '/toolbox/sideb_ui.js':
+        if (!deployFallback && transientFallbacks === 0) {
+          res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+          res.end('export const ready = true;');
+          break;
+        }
+        // A server with an HTML fallback replies 200 even when a script is missing.
+        if (transientFallbacks) transientFallbacks--;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end('<!doctype html><title>Fallback</title>');
         break;
       case '/toolbox/piano.mp3':
       case '/toolbox/cover.webp':
@@ -89,6 +102,19 @@ test('a real service worker refreshes media, installs a new cache version and pr
       assert.equal(await page.evaluate(async () => (await fetch('unseen.mp3')).status), 503);
       online = true;
 
+      const script = 'sideb_ui.js?v=1';
+      transientFallbacks = 1;
+      assert.equal(await page.evaluate(async (path) => (await import(new URL(path, location.href))).ready, script), true);
+      await page.waitForFunction(async (path) => Boolean(await caches.match(path)), script);
+      deployFallback = true;
+      assert.equal(await read(script), 'export const ready = true;');
+      const missing = await page.evaluate(async () => {
+        const response = await fetch('sideb_ui.js?v=2');
+        return { status: response.status, type: response.headers.get('Content-Type') };
+      });
+      assert.deepEqual(missing, { status: 502, type: 'text/plain; charset=utf-8' });
+      assert.equal(await page.evaluate(async () => Boolean(await caches.match('sideb_ui.js?v=2'))), false);
+
       version++;
       await page.evaluate(async () => {
         const changed = new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
@@ -99,6 +125,7 @@ test('a real service worker refreshes media, installs a new cache version and pr
       await page.goto(`${base}index.html?offline=1#learn`);
       assert.equal(await page.title(), `App shell ${version}`);
       for (const path of mediaPaths) assert.equal(await read(path), 'second');
+      assert.equal(await read(script), 'export const ready = true;');
       assert.deepEqual((await page.evaluate(() => caches.keys())).sort(), ['another-app', otherScope, `jc-toolbox:${base}:v${version}`].sort());
       const saved = await page.evaluate((keys) => Object.fromEntries(keys.map((key) => [key, localStorage.getItem(key)])), Object.keys(progress));
       assert.deepEqual(saved, progress);
