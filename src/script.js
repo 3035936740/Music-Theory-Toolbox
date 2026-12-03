@@ -94,7 +94,7 @@ const load_chord_symbols_ui = () => import("./chord_symbols_ui.js?v=20261003-r32
 const mountChordSymbols = lazy(load_chord_symbols_ui, 'mountChordSymbols');
 const load_staff_reading_ui = () => import("./staff_reading_ui.js?v=20261011-dual1");
 const mountStaffReading = lazy(load_staff_reading_ui, 'mountStaffReading');
-const load_learn_ui = () => import("./learn_ui.js?v=20261011-dual1");
+const load_learn_ui = () => import("./learn_ui.js?v=20261203-map");
 const mountLearn = lazy(load_learn_ui, 'mountLearn');
 const load_lcc_ui = () => import("./lcc_ui.js?v=20261002-i18n");
 const mountLccExplorer = lazy(load_lcc_ui, 'mountLccExplorer');
@@ -581,6 +581,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 打开面板时地址栏里的链接参数：showOnlyFeature 一开始就记下来（随后 rememberFeature 会把地址栏改成不带参数的形式）
   let hashAtShow = { feature: null, q: null };
   let initialHashForShow = null; // 初始化时先点了 chord-run，地址栏已被改写：第一次 showOnlyFeature 用一开始读到的链接参数
+  let featureVisit = 0;
   function dispatchInitialQuery(feature, hostId) {
     const { feature: hashFeature, q } = hashAtShow;
     const host = document.getElementById(hostId);
@@ -591,7 +592,8 @@ document.addEventListener("DOMContentLoaded", () => {
     return FEATURE_UNIT[feature];
   }
 
-  function showOnlyFeature(feature) {
+  function showOnlyFeature(feature, { openLearnLevel = false } = {}) {
+    const visit = ++featureVisit;
     const navigationFeature = toolboxNavigationFeature(feature);
     hashAtShow = initialHashForShow || parseLocationHash();
     initialHashForShow = null;
@@ -729,8 +731,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (feature === 'learn') {
       const el = document.getElementById('panel-learn-body');
-      mountOnce(el, () => mountLearn(el, { playChord, stopAudio: interruptIfActive }));
-      if (!hashAtShow.q) whenMounted(el).then(() => el?.restoreLearnMapPosition?.());
+      const ready = mountOnce(el, () => mountLearn(el, { playChord, stopAudio: interruptIfActive }));
+      if (!openLearnLevel) ready.then(() => {
+        if (featureVisit === visit) el?.showLearnMap?.();
+      });
     }
     // 每个工具顶部的"看不懂？玩教程"：跳到对应的闯关关卡
     const tutorialButton = document.getElementById('tutorial-link');
@@ -741,6 +745,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     currentLearnFeature = feature;
     updateReturnTutorial();
+    return visit;
   }
 
   // "回到教程"：有没做完的关卡（学习记录）时显示（在乐理闯关页面里不显示）；通关或退出关卡后记录清除，按钮随之消失
@@ -2825,11 +2830,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   /** #learn?q=<关卡 id>：打开乐理闯关并直接进入该关 */
   function openLearnUnit(unitId) {
-    showOnlyFeature("learn");
+    const visit = showOnlyFeature("learn", { openLearnLevel: Boolean(unitId) });
+    if (!unitId) return;
     const panel = document.getElementById("panel-learn-body");
     whenMounted(panel).then(() => {
+      if (featureVisit !== visit) return;
       if (unitId === "@resume") { panel?.resume?.(); return; }
-      if (unitId) panel?.openUnit?.(unitId);
+      panel?.openUnit?.(unitId);
     });
   }
   document.getElementById("tutorial-link")?.addEventListener("click", (event) => {
@@ -2878,8 +2885,8 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById('chord-run').click();
   const storedFeature = readStored(FEATURE_STORAGE_KEY, null);
   initialHashForShow = initialHash;
-  showOnlyFeature(isFeature(initialHash.feature) ? initialHash.feature : isFeature(storedFeature) ? storedFeature : "chord");
   if (initialHash.feature === "learn" && initialHash.q) openLearnUnit(initialHash.q);
+  else showOnlyFeature(isFeature(initialHash.feature) ? initialHash.feature : isFeature(storedFeature) ? storedFeature : "chord");
   // 初始化完成：首屏加载动画淡出（index.html 里的 #page-loading）
   const pageLoading = document.getElementById('page-loading');
   if (pageLoading) { pageLoading.classList.add('is-done'); setTimeout(() => pageLoading.remove(), 450); }

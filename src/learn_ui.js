@@ -45,11 +45,11 @@ const DEBUG_TEXT = {
 
 const TEXT = {
   zh: {
-    title: '乐理闯关', subtitle: '一关只要几分钟。每个关卡下面还有 4 个进阶关和 1 个综合测验；看不懂工具时，来这里玩一关就明白了。',
+    title: '乐理闯关', subtitle: '每个主关都有 4 个进阶关和 1 个综合测验。',
     streak: (n) => `连续 ${n} 天`, stars: (n) => `${n} 颗星`, xp: (n) => `${n} 经验`, done: (a, b) => `主关已完成 ${a} / ${b}`, branchDone: (a, b) => `进阶 ${a} / ${b}`,
     sideB: '翻面 · Side-B', sideBCount: (n) => `${n} 关可玩`, sideBNews: (n) => `B 面新开放 ${n} 关`, sideBExt: '扩展关', sideBNewsNote: '刚学过的内容，B 面会扒开来看为什么成立、怎么用。点一关，翻到它那一页。',
     revealTitle: '这张唱片还有 B 面', revealLines: ['A 面帮你画出整张乐理地图；B 面把学过的东西扒开，看看为什么成立、怎么用、在真实音乐里怎么出现。', 'A 面学到哪里，B 面就开放到哪里——第一章的 B 面现在可以翻开了，后面的会随着你在 A 面的进度一关一关打开。', 'A 面的结业挑战和 EX 结业挑战，是 B 面终点那两场 Final 的钥匙。'], revealGo: '翻面看看', revealLater: '先留在 A 面',
-    continue: '继续闯关', start: '开始', replay: '再玩一次', locked: '先完成前一关就能解锁', unlockAll: '我有基础，全部解锁', relock: '恢复按顺序解锁',
+    continue: '继续闯关', start: '开始', restart: '重新开始', replay: '再玩一次', locked: '先完成前一关就能解锁', unlockAll: '我有基础，全部解锁', relock: '恢复按顺序解锁',
     tool: (name) => `去工具：${name}`, openTool: (name) => `打开「${name}」看看`, close: '退出', sfxOn: '答题音效：开（点一下关闭）', sfxOff: '答题音效：关（点一下打开）', check: '检查', next: '继续', more: '嗯，然后呢？', gotIt: '明白了，继续',
     hint: '提示', explain: '看解析', right: ['答对了！', '漂亮！', '没错！', '很棒！'], wrong: '差一点——答案是：', why: '为什么？',
     play: '听一听', tapToPair: '先点左边，再点右边，把它们连起来。', tapToFill: '点下面的词填进空格，点空格可以撤回。',
@@ -68,11 +68,11 @@ const TEXT = {
     question: (a, b) => `第 ${a} / ${b} 题`, chapters: '章节', resumeLabel: (title, a, b) => `继续没做完的：${title}（第 ${a} / ${b} 题）`, toolNote: '看完工具后，点页面上方的「回到教程」就会回到这一题。',
   },
   ja: {
-    title: '音楽理論チャレンジ', subtitle: '1 ステージ数分。各ステージには 4 つの発展ステージと総合テストがあります。ツールがわからないときは、ここで 1 つ遊べばすぐわかります。',
+    title: '音楽理論チャレンジ', subtitle: '各メインステージには 4 つの発展ステージと総合テストがあります。',
     streak: (n) => `${n} 日連続`, stars: (n) => `星 ${n}`, xp: (n) => `${n} XP`, done: (a, b) => `メイン ${a} / ${b} クリア`, branchDone: (a, b) => `発展 ${a} / ${b}`,
     sideB: '裏返す · Side-B', sideBCount: (n) => `${n} ステージ遊べる`, sideBNews: (n) => `B 面に新しく ${n} ステージ`, sideBExt: '拡張ステージ', sideBNewsNote: '学んだばかりの内容を、B 面ではなぜ成り立つか・どう使うかまで掘り下げる。ステージを押すと、そのページへ。',
     revealTitle: 'このレコードには B 面がある', revealLines: ['A 面は楽理の地図全体を描く。B 面は学んだことを開いて、なぜ成り立つのか、どう使うのか、実際の音楽にどう現れるのかを見る。', 'A 面で学んだところまで B 面が開いていく——第 1 章の B 面がもう開ける。続きは A 面の進み具合に合わせて一つずつ開く。', 'A 面の修了チャレンジと EX 修了チャレンジは、B 面の終点にある二つのファイナルの鍵。'], revealGo: '裏返してみる', revealLater: 'まず A 面に残る',
-    continue: '続きから', start: 'スタート', replay: 'もう一度', locked: '前のステージをクリアすると解放', unlockAll: '経験者なのですべて解放', relock: '順番どおりに戻す',
+    continue: '続きから', start: 'スタート', restart: '最初から', replay: 'もう一度', locked: '前のステージをクリアすると解放', unlockAll: '経験者なのですべて解放', relock: '順番どおりに戻す',
     tool: (name) => `ツールへ：${name}`, openTool: (name) => `「${name}」を開いてみる`, close: '終了', sfxOn: '効果音：オン（クリックでオフ）', sfxOff: '効果音：オフ（クリックでオン）', check: 'チェック', next: '次へ', more: 'うん、それで？', gotIt: 'わかった、次へ',
     hint: 'ヒント', explain: '解説を見る', right: ['正解！', 'すばらしい！', 'その通り！', 'お見事！'], wrong: 'おしい——正解は：', why: 'どうして？',
     play: '聴いてみる', tapToPair: '左をタップしてから右をタップしてつなげよう。', tapToFill: '下の言葉をタップして空欄へ。空欄をタップで戻せます。',
@@ -91,11 +91,11 @@ const TEXT = {
     question: (a, b) => `${a} / ${b} 問目`, chapters: '章', resumeLabel: (title, a, b) => `途中から再開：${title}（${a} / ${b} 問目）`, toolNote: 'ツールを見たら、ページ上部の「チュートリアルに戻る」でこの問題に戻れます。',
   },
   en: {
-    title: 'Theory Quest', subtitle: 'Each level takes a few minutes, and each has 4 advanced levels plus a mixed test. Stuck on a tool? Play a level here and it will click.',
+    title: 'Theory Quest', subtitle: 'Each main level has four advanced levels and a mixed test.',
     streak: (n) => `${n}-day streak`, stars: (n) => `${n} stars`, xp: (n) => `${n} XP`, done: (a, b) => `${a} / ${b} main levels`, branchDone: (a, b) => `Advanced ${a} / ${b}`,
     sideB: 'Flip to Side-B', sideBCount: (n) => `${n} playable`, sideBNews: (n) => `${n} new on Side B`, sideBExt: 'extension', sideBNewsNote: 'What you just learned, Side B opens up: why it works and how to use it. Pick a level to turn to its page.',
     revealTitle: 'This record has a Side B', revealLines: ['Side A draws the whole map of music theory; Side B opens up what you have learned — why it works, how to use it, where it shows up in real music.', 'Side B opens as far as you have learned on Side A — chapter 1 of Side B is ready now, and the rest opens level by level as you go on Side A.', 'The Side-A final challenge and EX final challenge are the keys to the two Finals at the end of Side B.'], revealGo: 'Flip it over', revealLater: 'Stay on Side A for now',
-    continue: 'Continue', start: 'Start', replay: 'Play again', locked: 'Finish the previous level to unlock', unlockAll: 'I know the basics — unlock all', relock: 'Back to step-by-step',
+    continue: 'Continue', start: 'Start', restart: 'Restart', replay: 'Play again', locked: 'Finish the previous level to unlock', unlockAll: 'I know the basics — unlock all', relock: 'Back to step-by-step',
     tool: (name) => `Open tool: ${name}`, openTool: (name) => `Open “${name}” to see it`, close: 'Quit', sfxOn: 'Answer sounds: on (click to mute)', sfxOff: 'Answer sounds: off (click to turn on)', check: 'Check', next: 'Continue', more: 'And then?', gotIt: 'Got it, continue',
     hint: 'Hint', explain: 'Explanation', right: ['Correct!', 'Nice!', 'Exactly!', 'Great!'], wrong: 'Almost — the answer is:', why: 'Why?',
     play: 'Listen', tapToPair: 'Tap a left tile, then a right tile, to connect them.', tapToFill: 'Tap a word to fill the next blank; tap a blank to undo.',
@@ -326,10 +326,10 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
     if (!root.querySelector('.learn-chapters')) return;
     const nodes = new Map([...root.querySelectorAll('[data-learn-level]')].map((node) => [node.dataset.learnLevel, node]));
     const keys = [lastMapLevel('a'), loadResume()?.key, ...Object.keys(progress.units).reverse().filter((key) => isDone(progress, key))];
-    scrollToMapNode(keys.map((key) => nodes.get(mapNodeKey(key))).find(Boolean));
+    scrollToMapNode(keys.map((key) => nodes.get(mapNodeKey(key))).find(Boolean), { fromTop: true });
   }
-  target.restoreLearnMapPosition = () => sideB ? sideB.restoreMapPosition() : restoreMapPosition();
   function renderMap() {
+    closeSheets();
     endingRun?.stop?.(); endingRun = null;
     stop();
     root.replaceChildren();
@@ -346,42 +346,63 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
       withIcon(el('span', 'learn-stat is-xp'), 'bolt', t.xp(progress.xp || 0)),
     );
     const bar = el('div', 'learn-overall');
+    bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-label', t.done(doneCount, UNITS.length));
+    bar.setAttribute('aria-valuemax', String(UNITS.length));
+    bar.setAttribute('aria-valuenow', String(doneCount));
     const fill = el('span');
     fill.style.width = `${(doneCount / UNITS.length) * 100}%`;
     bar.appendChild(fill);
     // 有 Boss 挡路（或章末 Boss 刚开放）时，"继续"先指向 Boss
     pendingBoss = pendingGateBoss();
-    const next = pendingBoss ? -1 : nextUnitIndex(UNITS, progress);
+    const next = UNITS[nextUnitIndex(UNITS, progress)];
+    const nextKey = pendingBoss ? bossKey(pendingBoss.id) : next.id;
+    const nextTitle = pendingBoss ? bossTitle(pendingBoss, lang) : tx(next.title);
+    const saved = loadResume();
+    const record = saved?.session ? saved : null;
+    const primary = button('learn-btn learn-hero-primary', '', record ? () => target.resume() : () => startLevel(nextKey));
+    const primaryText = el('span', 'learn-hero-primary-text');
+    const primaryLabel = record ? t.continue : doneCount === UNITS.length ? t.replay : t.nextUnit;
+    const primaryTitle = record ? learnLevelTitle(record.key, lang, record.title) : nextTitle;
+    primaryText.append(el('span', '', primaryLabel), el('strong', '', primaryTitle));
+    primary.append(primaryText, icon('play'));
+    if (record) {
+      const position = (record.position ?? 0) + 1;
+      const total = record.total ?? '?';
+      primaryText.appendChild(el('span', 'learn-hero-checkpoint', t.question(position, total)));
+      primary.setAttribute('aria-label', t.resumeLabel(primaryTitle, position, total));
+    }
     const actions = el('div', 'learn-hero-actions');
-    actions.append(
-      pendingBoss
-        ? button('learn-btn primary', `${t.continue} · ${CAST[pendingBoss.cast].code} · ${tx(CAST[pendingBoss.cast].name)}`, () => startLevel(bossKey(pendingBoss.id)))
-        : button('learn-btn primary', doneCount === UNITS.length ? t.replay : `${t.continue} · ${tx(UNITS[next].title)}`, () => startLevel(UNITS[next].id)),
-      button('learn-link', progress.unlockAll ? t.relock : t.unlockAll, () => { progress = { ...progress, unlockAll: !progress.unlockAll }; saveProgress(progress); renderMap(); }),
-    );
-    // 翻面 · Side-B：默认隐藏，A 面第一章的章节测试通过后（或调试模式下）出现；按钮上写着 B 面现在有几关可玩
-    if (sideBOpen()) {
-      const entry = withIcon(button('learn-btn sideb-entry', '', () => showSideB()), 'sparkle', t.sideB);
-      actions.appendChild(entry);
-      sideBOpenLevels(sideBViewFor()).then((list) => { const n = list.filter((x) => !x.done).length; if (n && entry.isConnected) entry.appendChild(el('span', 'learn-sideb-count', t.sideBCount(n))); }).catch(() => {});
-    }
-    // 第一次满足条件：揭幕（旧存档已经玩过 B 面的不再弹）
-    if (sideBOpenFor(progress) && !sideBRevealed()) { if (isDone(progress, FINAL_EX_KEY) || Object.keys(progress.units).some((k) => /^bx?:/.test(k))) markSideBRevealed(); else revealSideB(); }
-    const record = loadResume();
-    if (record?.session) {
-      const resume = withIcon(button('learn-btn resume wide', '', () => target.resume()), 'replay', t.resumeLabel(learnLevelTitle(record.key, lang, record.title), (record.position ?? 0) + 1, record.total ?? '?'));
-      actions.prepend(resume);
-    }
-    if (review.length) {
+    if (record && record.key !== nextKey) actions.appendChild(withIcon(button('learn-btn learn-hero-option learn-hero-next', '', () => startLevel(nextKey)), 'flag', `${t.nextUnit} · ${nextTitle}`));
+    if (review.length && record?.key !== REVIEW_KEY_LEVEL) {
       const due = dueReview(review).length;
-      const reviewBtn = withIcon(button(`learn-btn review${due ? ' is-due' : ''}`, '', () => startLevel(REVIEW_KEY_LEVEL)), 'refresh', t.reviewButton(due, review.length));
+      const reviewBtn = withIcon(button('learn-btn learn-hero-option', '', () => startLevel(REVIEW_KEY_LEVEL)), 'refresh', t.reviewButton(due, review.length));
       reviewBtn.title = t.reviewHint(review.length, due);
       actions.appendChild(reviewBtn);
     }
+    // 翻面 · Side-B：默认隐藏，A 面第一章的章节测试通过后（或调试模式下）出现；按钮上写着 B 面现在有几关可玩
+    if (sideBOpen()) {
+      const entry = withIcon(button('learn-btn learn-hero-option sideb-entry', '', () => showSideB()), 'sparkle', t.sideB);
+      actions.appendChild(entry);
+      sideBOpenLevels(sideBViewFor()).then((list) => {
+        const n = list.filter((x) => !x.done).length;
+        if (n && entry.isConnected) entry.append(' ', el('span', 'learn-sideb-count', t.sideBCount(n)));
+      }).catch(() => {});
+    }
+    // 第一次满足条件：揭幕（旧存档已经玩过 B 面的不再弹）
+    if (sideBOpenFor(progress) && !sideBRevealed()) { if (isDone(progress, FINAL_EX_KEY) || Object.keys(progress.units).some((k) => /^bx?:/.test(k))) markSideBRevealed(); else revealSideB(); }
     const dataLinks = el('div', 'learn-data-links');
-    dataLinks.append(button('learn-link', t.exportProgress, downloadProgress), button('learn-link', t.importProgress, uploadProgress));
+    dataLinks.append(button('learn-link', t.exportProgress, downloadProgress), button('learn-link', t.importProgress, uploadProgress),
+      button('learn-link', progress.unlockAll ? t.relock : t.unlockAll, () => { progress = { ...progress, unlockAll: !progress.unlockAll }; saveProgress(progress); renderMap(); }));
     const sideDone = SIDES.filter((side) => unitFullyDone(progress, side.id)).length;
-    hero.append(heroText, stats, el('div', 'learn-progress-label', `${t.done(doneCount, UNITS.length)} · ${t.branchDone(branchTotal, UNITS.length * MIX_SLOT)}${SIDES.length ? ` · ${t.sideDone(sideDone, SIDES.length)}` : ''}`), bar, actions, dataLinks);
+    const progressBox = el('div', 'learn-hero-progress');
+    const progressLabel = el('div', 'learn-progress-label');
+    progressLabel.append(el('strong', '', t.done(doneCount, UNITS.length)), el('span', '', t.branchDone(branchTotal, UNITS.length * MIX_SLOT)));
+    if (SIDES.length) progressLabel.appendChild(el('span', '', t.sideDone(sideDone, SIDES.length)));
+    progressBox.append(progressLabel, bar);
+    hero.append(heroText, stats, progressBox, primary);
+    if (actions.childElementCount) hero.appendChild(actions);
+    hero.appendChild(dataLinks);
     if (doneCount === UNITS.length) hero.appendChild(el('p', 'learn-alldone', t.allDone));
     root.appendChild(hero);
     if (debugEnabled()) root.appendChild(debugPanel());
@@ -508,7 +529,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
       head.append(face, words);
       sheet.append(head, el('p', 'learn-boss-theme', `“${tx(boss.theme)}”`), el('p', '', boss.ex ? bt.exBlurb(boss.questions.length) : bt.blurb(boss.questions.length)));
       if (state?.done) sheet.appendChild(el('div', 'learn-node-stars', starText(state)));
-      if (open) sheet.append(button('learn-btn primary', state?.done ? t.replay : t.start, () => startLevel(key)));
+      if (open) sheet.append(...levelActions(key, state));
       else sheet.appendChild(el('p', 'learn-muted', lockText));
       return sheet;
     }); });
@@ -561,7 +582,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
       const heading = el('div', 'learn-exam-sheet-head');
       heading.append(icon(EXAM_ICON[kind]), el('strong', '', title));
       sheet.append(heading, el('p', '', blurb));
-      if (open) sheet.append(button('learn-btn primary', state?.done ? t.replay : t.start, () => startLevel(key)), withIcon(button('learn-link learn-print', '', () => printExam(key)), 'book', t.printSheet));
+      if (open) sheet.append(...levelActions(key, state), withIcon(button('learn-link learn-print', '', () => printExam(key)), 'book', t.printSheet));
       else sheet.appendChild(el('p', 'learn-muted', lockText));
       return sheet;
     }); });
@@ -745,10 +766,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
       detail.append(el('span', 'learn-track-label', lvl.label), el('strong', 'learn-track-title', lvl.title));
       if (lvl.slot === MIX_SLOT || lvl.slot === 0) detail.appendChild(el('p', 'learn-muted', lvl.desc));
       detail.appendChild(el('div', 'learn-node-stars', starText(lvl.state)));
-      if (lvl.open) {
-        const resumable = loadResume()?.key === lvl.key;
-        detail.appendChild(button('learn-btn primary wide', resumable ? t.continue : lvl.state?.done ? t.replay : t.start, () => resumable ? target.resume() : startLevel(lvl.key)));
-      }
+      if (lvl.open) detail.append(...levelActions(lvl.key, lvl.state));
       else detail.appendChild(el('p', 'learn-muted', prerequisiteText(unit, lvl.slot) || t.branchLocked));
     }
     paint();
@@ -843,7 +861,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
   let openNode = null;
   function closeSheets() {
     document.querySelectorAll('.learn-sheet-layer').forEach((layer) => layer.remove());
-    root.querySelectorAll('.learn-node.has-sheet').forEach((n) => n.classList.remove('has-sheet'));
+    openNode?.classList.remove('has-sheet');
     openNode = null;
   }
   function toggleSheet(node, build) {
@@ -894,6 +912,18 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
     persist();
     session = null; level = null; battle = null; currentFrame = null;
     renderMap();
+  }
+
+  function levelActions(key, state) {
+    const start = () => startLevel(key);
+    const record = loadResume();
+    if (record?.key === key && record.session) {
+      return [
+        button('learn-btn primary wide', t.continue, () => target.resume()),
+        button('learn-btn ghost wide', t.restart, start),
+      ];
+    }
+    return [button('learn-btn primary wide', state?.done ? t.replay : t.start, start)];
   }
 
   /** 跳到工具：先保存学习记录，之后可从工具页的"回到教程"回到同一题 */
@@ -1740,6 +1770,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
   /** Side-B 当前的关卡进度（只读；测试脚本用） */
   target.sideBSession = () => sideB?.session ?? null;
   target.resume = () => {
+    closeSheets();
     if (sideB) flipBack(false);
     const record = loadResume();
     if (!record?.session) { renderMap(); return false; }
@@ -1749,6 +1780,13 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
     battle = null;
     renderCard();
     return true;
+  };
+  target.showLearnMap = () => {
+    closeSheets();
+    if (sideB) sideB.restoreMapPosition();
+    else if (session) exitLevel();
+    else if (root.querySelector('.learn-chapters')) restoreMapPosition();
+    else renderMap();
   };
   // ---------------- 翻面：Side-B ----------------
   /** 上次停在哪一面（和 sideb_engine.loadSide 同一个键） */

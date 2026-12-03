@@ -1,5 +1,5 @@
 // Update CACHE_VERSION when deploying changes to the offline app shell or assets.
-const CACHE_VERSION = 4;
+const CACHE_VERSION = 5;
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = `jc-toolbox:${SCOPE}:v`;
 const CACHE = `${CACHE_PREFIX}${CACHE_VERSION}`;

@@ -135,6 +135,91 @@ async function centered(page, selector) {
   }, selector);
 }
 
+test('Side-A map entry dismisses the player; level sheets can resume or restart a saved attempt', options, async () => {
+  const browser = await require(pw).chromium.launch({ executablePath: chrome });
+  try {
+    const { page } = await setup(browser, 'zh');
+    await page.goto(`${base}#learn`);
+    await openLevel(page, 'meter2');
+    const root = rootOf(page);
+    const player = root.locator('.learn-player');
+    await player.locator('.learn-footer button.primary').click();
+    const secondStep = await player.locator('.learn-step').last().innerText();
+    assert.equal(await player.locator('.learn-step').count(), 2);
+
+    // Enter via the main navigation, then resume through the same map bubble as a learner.
+    await page.locator('#tab-learn').click();
+    await root.locator('.learn-chapters').waitFor();
+    assert.equal(await player.count(), 0);
+    const bubble = root.locator('[data-learn-level="meter2"] > button.learn-bubble');
+    await bubble.click();
+    const sheet = page.locator('.learn-sheet-layer');
+    await sheet.getByRole('button', { name: '继续闯关', exact: true }).click();
+    assert.equal(await sheet.count(), 0);
+    assert.equal(await player.locator('.learn-step').last().innerText(), secondStep);
+
+    await page.evaluate(() => { location.hash = '#chord'; });
+    await page.locator('#panel-chord').waitFor();
+    await page.evaluate(() => { location.hash = '#learn'; });
+    await root.locator('.learn-chapters').waitFor();
+    assert.equal(await player.count(), 0);
+    assert.equal(await sheet.count(), 0);
+    await bubble.click();
+    await sheet.getByRole('button', { name: '重新开始', exact: true }).click();
+    assert.equal(await sheet.count(), 0);
+    assert.equal(await player.locator('.learn-step').count(), 1);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('jc-learn-resume')).session.position), 0);
+
+    await player.locator('.learn-close').click();
+    await bubble.click();
+    await page.keyboard.press('Escape');
+    assert.equal(await sheet.count(), 0);
+    const hero = root.locator('.learn-hero');
+    const primary = hero.locator('.learn-hero-primary');
+    assert.match(await primary.getAttribute('aria-label'), /拍子 2.*第 1 \/ 4 题/);
+    assert.equal(await hero.getByRole('progressbar').getAttribute('aria-valuemax'), '65');
+    assert.equal(await hero.evaluate((node) => node.scrollWidth <= node.clientWidth), true);
+    await primary.click();
+    await player.waitFor();
+  } finally { await browser.close(); }
+});
+
+test('Side-A map scroll starts at the top, accelerates, then slows and stops at the saved node', options, async () => {
+  const browser = await require(pw).chromium.launch({ executablePath: chrome });
+  try {
+    const { page } = await setup(browser);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript(() => {
+      localStorage.setItem('jc-learn-map-level', 'lcc');
+      window.mapScrollFrames = [];
+      const scrollTo = window.scrollTo.bind(window);
+      window.scrollTo = (options) => {
+        if (options?.behavior === 'instant') window.mapScrollFrames.push({ time: performance.now(), top: options.top });
+        scrollTo(options);
+      };
+    });
+    await page.goto(`${base}#learn`);
+    await centered(page, '[data-learn-level="lcc"]');
+    await page.waitForFunction(() => {
+      const frames = window.mapScrollFrames;
+      return frames.length > 12 && performance.now() - frames.at(-1).time > 100;
+    });
+    const frames = await page.evaluate(() => window.mapScrollFrames);
+    const lastTop = frames.at(-1).top;
+    assert.equal(frames[0].top, 0);
+    assert.ok(lastTop > 1000);
+    const lastZero = frames.findLastIndex((frame) => frame.top === 0);
+    const path = frames.slice(lastZero);
+    const start = path[0].time;
+    const duration = path.at(-1).time - start;
+    const sample = (time) => path.find((frame) => frame.time >= start + time * duration).top / lastTop;
+    assert.ok(sample(0.25) < 0.18, 'starts slowly');
+    assert.ok(sample(0.75) - sample(0.25) > 0.65, 'moves faster through the middle');
+    assert.ok(sample(0.75) > 0.82, 'slows before arrival');
+    assert.ok(path.every((frame, i) => i === 0 || frame.top >= path[i - 1].top), 'no backward scrolling or overshoot');
+  } finally { await browser.close(); }
+});
+
 test('A and B maps locate unfinished and completed lessons independently after exit, flip and reload', options, async () => {
   const browser = await require(pw).chromium.launch({ executablePath: chrome });
   try {
