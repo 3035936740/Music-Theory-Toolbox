@@ -137,7 +137,7 @@ export const LEVEL_B1_2 = {
         answer: 0,
         insight: {
           title: t('拍号说的是"怎么分组"', '拍子記号は「まとめ方」を言っている', 'A meter is about grouping'),
-          text: t('单拍子每拍分成两份，复拍子每拍分成三份。复拍子拍号上面的数是"分拍"的个数：6/8 = 六个八分音符分成两拍（附点四分音符为一拍），是复二拍子；3/4 是单三拍子。连符尾也按拍来连：同样十二个十六分音符，单拍子四个一组，复拍子六个一组。', '単純拍子は 1 拍を 2 つ、複合拍子は 3 つに分ける。複合拍子の上の数は「分割」の数：6/8 = 8 分音符 6 つを 2 拍に（付点 4 分が 1 拍）、複合 2 拍子。3/4 は単純 3 拍子。連桁も拍ごとに：同じ 16 分音符 12 個でも単純拍子は 4 つ、複合拍子は 6 つずつ。', 'Simple meters split each beat in two, compound meters in three. In compound meters the top number counts divisions: 6/8 = six eighths in two dotted-quarter beats (compound duple); 3/4 is simple triple. Beams follow the beat: twelve sixteenths go in fours in simple meter, in sixes in compound.'),
+          text: t('单拍子每拍分成两份，复拍子每拍分成三份。复拍子拍号上面的数是"分拍"的个数：6/8 = 六个八分音符分成两拍（附点四分音符为一拍），是复二拍子；3/4 是单三拍子：3 表示三拍，4 表示每拍是四分音符。6/8 的 8 表示分拍单位是八分音符。连符尾也按拍来连：同样十二个十六分音符，3/4 四个一组，6/8 六个一组。', '単純拍子は 1 拍を 2 つ、複合拍子は 3 つに分ける。複合拍子の上の数は「分割」の数：6/8 = 8 分音符 6 つを 2 拍に（付点 4 分が 1 拍）、複合 2 拍子。3/4 は単純 3 拍子。3 は拍数、4 は 4 分音符が 1 拍という意味で、6/8 の 8 は 8 分音符で分割するという意味です。連桁も拍ごとに：同じ 16 分音符 12 個でも3/4 は 4 つ、6/8 は 6 つずつ。', 'Simple meters split each beat in two, compound meters in three. In compound meters the top number counts divisions: 6/8 = six eighths in two dotted-quarter beats (compound duple); In simple triple 3/4, the 3 counts beats and the 4 makes a quarter note the beat. The 8 in 6/8 identifies the eighth-note division. Beams follow the beat: twelve sixteenths go in fours in 3/4, in sixes in 6/8.'),
         },
       },
     ],

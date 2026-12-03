@@ -262,7 +262,7 @@ const ALL = [
         title: t('一个"增二度"带来的异国味道', '1 つの「増 2 度」がもたらす異国の香り', 'One augmented second, a whole new flavour'),
         steps: [
           t('和声小调 = 自然小调把第七音升高：1 2 ♭3 4 5 ♭6 7。第 6、7 音之间出现一个"增二度"（三个半音）。', '和声短音階 = 自然短音階の第 7 音を上げたもの：1 2 ♭3 4 5 ♭6 7。第 6・7 音の間に増 2 度（半音 3 つ）。', 'Harmonic minor = natural minor with a raised 7th: 1 2 ♭3 4 5 ♭6 7, leaving an augmented second (three half steps) between 6 and 7.'),
-          t('它最常用在 V7 上：除了让 V 变成大三和弦，还带来 ♭9、♯5 这些紧张的音。', 'いちばんの使いどころは V7：V を長三和音にするだけでなく、♭9 や ♯5 の緊張音も加わります。', 'Its main use is over V7: besides making V major, it adds tense notes like ♭9 and ♯5.'),
+          t('升高的第七级会给 V7 大三度。A 和声小调的 V7 是 E–G♯–B–D，上面还可用 F（♭9）和 C（♭13）制造张力。B 仍是纯五音。', '第 7 音を上げると V7 に長 3 度が入る。A 和声短音階の V7 は E–G♯–B–D で、F（♭9）と C（♭13）を加えると緊張が増す。B は完全 5 度のまま。', 'Raising scale degree 7 gives V7 a major third. In A harmonic minor, V7 is E–G♯–B–D, with F (♭9) and C (♭13) available as tensions. B remains the perfect fifth.'),
           t('它的七个调式：1 和声小调（Aeolian ♮7）、2 Locrian ♮6、3 Ionian ♯5、4 Dorian ♯4（Ukrainian Dorian）、5 Phrygian dominant（Hijaz、Freygish）、6 Lydian ♯2、7 Super-Locrian 𝄫7。', '7 つの旋法：1 和声短音階（エオリアン ♮7）、2 ロクリアン ♮6、3 イオニアン ♯5、4 ドリアン ♯4（ウクライナ・ドリアン）、5 フリジアン・ドミナント（ヒジャーズ、フライギッシュ）、6 リディアン ♯2、7 スーパー・ロクリアン 𝄫7。', 'Its seven modes: 1 harmonic minor (Aeolian ♮7), 2 Locrian ♮6, 3 Ionian ♯5, 4 Dorian ♯4 (Ukrainian Dorian), 5 Phrygian dominant (Hijaz, Freygish), 6 Lydian ♯2, 7 Super-Locrian 𝄫7.'),
           t('和声大调 = 大调把第六音降低：1 2 3 4 5 ♭6 7；也可以看成和声小调把三音升高。它的上半段（四音列）和和声小调一样。', '和声長音階 = 長音階の第 6 音を下げたもの：1 2 3 4 5 ♭6 7。和声短音階の第 3 音を上げたものとも言えます。上半分（テトラコード）は和声短音階と同じ。', 'Harmonic major = major with a lowered 6th: 1 2 3 4 5 ♭6 7 — or harmonic minor with a raised third. Its upper tetrachord matches harmonic minor.'),
         ] },
@@ -290,7 +290,7 @@ const ALL = [
         prompt: t('传统上，和声小调在即兴里主要用在哪个和弦上？', '伝統的に、和声短音階は即興でどのコードに使う？', 'Traditionally, harmonic minor is used mainly over which chord when improvising?'),
         options: ['V7', 'i', 'IV'], answer: 0,
         hint: t('名字里的"和声"来自它能让 V 变成大三和弦。', '「和声」の名は V を長三和音にできることから。', '“Harmonic” because it makes V a major chord.'),
-        explain: t('升高的第七音让 V 有了导音；同时还带出 ♭9 和 ♯5，比大调的 V7 更紧张。', '上げた第 7 音で V に導音ができ、♭9・♯5 も加わって長調の V7 より緊張します。', 'The raised 7th gives V its leading tone and brings ♭9 and ♯5 — tenser than a major-key V7.') },
+        explain: t('第七级升高后成为 V7 的三音，同时也是趋向小调主音的导音。这个音阶还可在 V7 上加 ♭9 和 ♭13。', '上げた第 7 音が V7 の 3 音と短調の主音へ向かう導音を兼ねる。V7 にはこの音階から ♭9 と ♭13 も加えられる。', 'Raised degree 7 serves as both the third of V7 and the leading tone to the minor tonic. The scale can also add ♭9 and ♭13 to V7.') },
     ],
   },
   {
@@ -343,7 +343,7 @@ const ALL = [
         steps: [
           t('那不勒斯音阶两种都有小三度和降低的第二音（♭2）：那不勒斯小调 1 ♭2 ♭3 4 5 ♭6 7（像和声小调降 2），那不勒斯大调 1 ♭2 ♭3 4 5 6 7（像旋律小调降 2）。', 'ナポリ音階はどちらも短 3 度と下げた第 2 音（♭2）：ナポリ短音階 1 ♭2 ♭3 4 5 ♭6 7（和声短音階の ♭2 版）、ナポリ長音階 1 ♭2 ♭3 4 5 6 7（旋律短音階の ♭2 版）。', 'Both Neapolitan scales have a minor third and a lowered 2nd: Neapolitan minor 1 ♭2 ♭3 4 5 ♭6 7 (harmonic minor with ♭2) and Neapolitan major 1 ♭2 ♭3 4 5 6 7 (melodic minor with ♭2).'),
           t('双和声音阶 = 大调把第 2、第 6 音都降低：台阶是 半、增二、半、全、半、增二、半，有两个增二度。它和印度的 Bhairav 音阶同音；本工具里标作"Arabic"。听：C D♭ E F G A♭ B。', 'ダブル・ハーモニック = 長音階の第 2・6 音を下げたもの：半・増 2・半・全・半・増 2・半で増 2 度が 2 つ。インドの Bhairav と同じ音で、本ツールでは「Arabic」。聴いて：C D♭ E F G A♭ B。', 'Double harmonic = major with both 2nd and 6th lowered: half, augmented second, half, whole, half, augmented second, half — two augmented seconds. It matches India’s Bhairav; this toolbox labels it “Arabic”. Listen: C D♭ E F G A♭ B.'),
-          t('bebop 音阶：在七声音阶里加一个半音经过音，凑成 8 个音，让八分音符一路走下来时和弦音总落在正拍上。属七 bebop 音阶在 ♭7 和 1 之间加一个音。', 'ビバップ・スケール：7 音音階に半音の経過音を 1 つ加えて 8 音にし、8 分音符で下りるときコード音がいつも正拍に来るようにします。ドミナント・ビバップは ♭7 と 1 の間に 1 音。', 'Bebop scales add one chromatic passing tone to a seven-note scale, making eight, so that running eighth notes keep chord tones on the beats. The dominant bebop scale adds a note between ♭7 and 1.'),
+          t('属七 bebop 音阶在 ♭7 和 1 之间加一个半音经过音。以 C 为例，从正拍的 C 用八分音符下行 C B B♭ A G F E D C，正拍就有 C B♭ G E C 这些和弦音。', 'ドミナント・ビバップは ♭7 と 1 の間に半音の経過音を足す。C を拍の頭に置いて C B B♭ A G F E D C と八分音符で下りると、拍の頭に C B♭ G E C が来る。', 'The dominant bebop scale adds a chromatic passing note between ♭7 and 1. Play C B B♭ A G F E D C in eighths from C on the beat; the beats then carry the chord tones C B♭ G E C.'),
         ] },
       { type: 'match', ref: ['wiki-neapolitan-scale', 'wiki-double-harmonic'],
         prompt: t('音阶 ↔ 组成（以 C 为主音）', '音階 ↔ 構成（C から）', 'Scale ↔ notes (on C)'),

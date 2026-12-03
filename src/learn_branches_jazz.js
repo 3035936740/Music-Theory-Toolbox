@@ -23,7 +23,7 @@ export const BRANCHES = {
         title: t('借来的分法', '借りた分割', 'Borrowed divisions'),
         steps: [
           t('单拍子里一拍分成三份 = 三连音（像从复拍子借来）；复拍子里一拍分成两份 = 二连音（像从单拍子借来）。', '単純拍子で 1 拍を 3 つ = 3 連符（複合拍子から借用）、複合拍子で 1 拍を 2 つ = 2 連符（単純拍子から借用）。', 'Three per beat in simple meter = triplet (borrowed from compound); two per beat in compound meter = duplet (borrowed from simple).'),
-          t('三连音可以出现在任何层级：一拍三个四分音符、八分音符的三连音，甚至跨好几拍。', '3 連符はどの階層にも：1 拍の 3 連符、8 分音符の 3 連符、数拍にまたがるものも。', 'Triplets can occur at any level: on the beat, on a subdivision, or spanning several beats.'),
+          t('三连音可以细分一拍，也可以跨拍。先看三连音用的音符时值，再找同样时值的两个普通音符，三连音一整组和它们等长。', '三連符は拍の中にも、拍をまたいでも置ける。まず三連符の音価を見て、同じ音価の普通の音符二つ分を数えると、三連符一組の長さになる。', 'Triplets can subdivide a beat or span beats. Check the note value of the triplet and count the duration of two ordinary notes of that value to get the length of the group.'),
         ] },
       { type: 'choice', ref: 'omt2e-rhythm-more',
         prompt: t('二连音出现在什么拍子里？', '2 連符はどの拍子に出る？', 'Where do duplets appear?'),
@@ -31,7 +31,7 @@ export const BRANCHES = {
         hint: t('复拍子一拍本来分三份。', '複合拍子の 1 拍はもともと 3 分割。', 'A compound beat normally divides in three.'),
         explain: t('在复拍子里把一拍分成两份，就是二连音。', '複合拍子で 1 拍を 2 つに分けると 2 連符。', 'Splitting a compound beat in two makes a duplet.') },
       { type: 'choice', ref: 'omt2e-rhythm-more',
-        prompt: t('2/4 里一个十六分音符三连音占多长？', '2/4 で 16 分音符の 3 連符はどれだけの長さ？', 'In 2/4, how long is a sixteenth-note triplet?'),
+        prompt: t('2/4 里，一整组十六分三连音（三个音）共占多长？', '2/4 で十六分三連符の一組（3 音）は全部でどれだけの長さ？', 'In 2/4, how long is a full group of three triplet sixteenths?'),
         options: [t('一个八分音符', '8 分音符 1 つ', 'one eighth note'), t('一个四分音符', '4 分音符 1 つ', 'one quarter note'), t('一个十六分音符', '16 分音符 1 つ', 'one sixteenth note')], answer: 0,
         hint: t('三个十六分三连音挤进两个十六分的位置。', '16 分の 3 連符 3 つが 16 分 2 つ分に入る。', 'Three triplet sixteenths fit where two sixteenths would go.'),
         explain: t('三个十六分三连音 = 两个十六分音符的长度 = 一个八分音符。', '16 分の 3 連符 3 つ = 16 分音符 2 つ = 8 分音符 1 つ。', 'Three triplet sixteenths = two sixteenths = one eighth.') },

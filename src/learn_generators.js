@@ -106,7 +106,7 @@ export const SCALE_LIBRARY = [
   { id: 'lydian_dominant', name: 'Lydian Dominant', iv: [0, 2, 4, 6, 7, 9, 10], ref: 'wiki-jazz-minor', chord: '7', parent: ['melodic', 4] },
   { id: 'aeolian_dominant', name: 'Mixolydian ♭6', iv: [0, 2, 4, 5, 7, 8, 10], ref: 'wiki-jazz-minor', chord: '7', parent: ['melodic', 5] },
   { id: 'aeolian_flat_5', name: 'Locrian ♮2', iv: [0, 2, 3, 5, 6, 8, 10], ref: 'wiki-jazz-minor', chord: 'm7b5', parent: ['melodic', 6] },
-  { id: 'altered_dominant', name: 'Altered (Super Locrian)', iv: [0, 1, 3, 4, 6, 8, 10], ref: 'wiki-altered-scale', chord: '7', parent: ['melodic', 7] },
+  { id: 'altered_dominant', name: 'Altered (Super Locrian)', iv: [0, 1, 3, 4, 6, 8, 10], ref: 'wiki-altered-scale', chord: '7alt', parent: ['melodic', 7] },
   { id: 'harmonic_minor', name: 'Harmonic Minor', iv: [0, 2, 3, 5, 7, 8, 11], ref: 'wiki-harmonic-minor', chord: 'mMaj7', parent: ['harmonic', 1] },
   { id: 'locrian_natural_6', name: 'Locrian ♮6', iv: [0, 1, 3, 5, 6, 9, 10], ref: 'wiki-harmonic-minor', chord: 'm7b5', parent: ['harmonic', 2] },
   { id: 'ionian_sharp_5', name: 'Ionian ♯5', iv: [0, 2, 4, 5, 8, 9, 11], ref: 'wiki-harmonic-minor', chord: 'maj7#5', parent: ['harmonic', 3] },
@@ -121,7 +121,8 @@ export const SCALE_LIBRARY = [
 ];
 const PARENT_NAME = { major: t('大调', '長音階', 'major'), melodic: t('旋律小调（爵士小调）', '旋律短音階（ジャズ・マイナー）', 'melodic (jazz) minor'), harmonic: t('和声小调', '和声短音階', 'harmonic minor') };
 const PARENT_IV = { major: MAJOR, melodic: MEL_MINOR, harmonic: HARM_MINOR };
-const CHORD_TONES = { maj7: [[2, 4], [4, 7], [6, 11]], 7: [[2, 4], [4, 7], [6, 10]], m7: [[2, 3], [4, 7], [6, 10]], mMaj7: [[2, 3], [4, 7], [6, 11]], m7b5: [[2, 3], [4, 6], [6, 10]], dim7: [[2, 3], [4, 6], [6, 9]], 'maj7#5': [[2, 4], [4, 8], [6, 11]], '7#5': [[2, 4], [4, 8], [6, 10]] };
+// The 7alt listening example uses one possible altered voicing, with a lowered fifth.
+const CHORD_TONES = { maj7: [[2, 4], [4, 7], [6, 11]], 7: [[2, 4], [4, 7], [6, 10]], m7: [[2, 3], [4, 7], [6, 10]], mMaj7: [[2, 3], [4, 7], [6, 11]], m7b5: [[2, 3], [4, 6], [6, 10]], dim7: [[2, 3], [4, 6], [6, 9]], 'maj7#5': [[2, 4], [4, 8], [6, 11]], '7#5': [[2, 4], [4, 8], [6, 10]], '7alt': [[2, 4], [4, 6], [6, 10]] };
 const chordNotes = (root, suffix) => [root, ...CHORD_TONES[suffix].map(([s, n]) => spellAbove(root, s, n))];
 
 const INTERVALS = [
@@ -341,10 +342,15 @@ export const GENERATORS = { ...MODERN_GENERATORS,
         explain: fmt(t('{r} {s}：{n}。', '{r} {s}：{n}。', '{r} {s}: {n}.'), { r: pn(root), s: scale.name, n: notes.map(pn).join(' ') }) });
     }
     if (kind === 1 || !scale.parent || scale.parent[1] === 1) {
+      const altered = scale.chord === '7alt';
       return choice(rng, { ref: scale.ref, prompt: fmt(t('{r} {s} 在和弦音阶速查里配哪种和弦？', '{r} {s} はどのコードに合う？', 'Which chord does {r} {s} fit in the chord–scale reference?'), { r: pn(root), s: scale.name }),
         correct: pn(`${root}${scale.chord}`), wrong: ['maj7', '7', 'm7', 'mMaj7', 'm7b5', 'dim7', 'maj7#5'].filter((c) => c !== scale.chord).map((c) => pn(`${root}${c}`)), audio,
-        hint: t('取第 1、3、5、7 个音叠起来。', '第 1・3・5・7 音を重ねる。', 'Stack notes 1, 3, 5 and 7.'),
-        explain: fmt(t('{r} {s} 的 1、3、5、7 音是 {c}，所以配 {n}。', '{r} {s} の 1・3・5・7 音は {c} なので {n}。', 'Notes 1, 3, 5, 7 of {r} {s} are {c}, so it fits {n}.'), { r: pn(root), s: scale.name, c: [0, 2, 4, 6].map((i) => pn(notes[i])).join(' '), n: pn(`${root}${scale.chord}`) }) });
+        hint: altered
+          ? t('找属七的三音和小七音，再检查五度、九度的变化。', '属七の長 3 度と短 7 度を見つけ、5 度・9 度の変化を確認する。', 'Find the dominant third and minor seventh, then check the fifth and ninth alterations.')
+          : t('取第 1、3、5、7 个音叠起来。', '第 1・3・5・7 音を重ねる。', 'Stack notes 1, 3, 5 and 7.'),
+        explain: altered
+          ? fmt(t('{s} 用第四个音等音重写成大三音，与根音、小七音组成属七的骨架。可加降五音，得到示范配置 {c}（{n}）。', '{s} の第 4 音を長 3 度に読み替え、根音と短 7 度を加えると属七の骨格になる。♭5 を加えた配置例が {c}（{n}）。', 'Respell the fourth note of {s} as a major third and combine it with the root and minor seventh. Add the lowered fifth for one possible voicing, {c} ({n}).'), { s: scale.name, c: chordNotes(root, scale.chord).map(pn).join(' '), n: pn(`${root}${scale.chord}`) })
+          : fmt(t('{r} {s} 的 1、3、5、7 音是 {c}，所以配 {n}。', '{r} {s} の 1・3・5・7 音は {c} なので {n}。', 'Notes 1, 3, 5, 7 of {r} {s} are {c}, so it fits {n}.'), { r: pn(root), s: scale.name, c: [0, 2, 4, 6].map((i) => pn(notes[i])).join(' '), n: pn(`${root}${scale.chord}`) }) });
     }
     const [parent, number] = scale.parent;
     const parentRoot = spellAbove(root, (7 - (number - 1)) % 7, (12 - PARENT_IV[parent][number - 1]) % 12);
@@ -488,10 +494,10 @@ export const GENERATORS = { ...MODERN_GENERATORS,
     const [code, , , name] = pick(rng, INTERVALS);
     const cls = ['P5', 'P8'].includes(code) ? 'perfect' : ['m3', 'M3', 'm6', 'M6'].includes(code) ? 'imperfect' : 'dissonant';
     const label = { perfect: t('完全协和', '完全協和', 'perfect consonance'), imperfect: t('不完全协和', '不完全協和', 'imperfect consonance'), dissonant: t('不协和', '不協和', 'dissonance') };
-    return choice(rng, { ref: 'omt2e-intro', prompt: fmt(t('在对位里，{n} 属于？', '対位法で {n} は？', 'In counterpoint, a {n} is a…'), { n: name }),
+    return choice(rng, { ref: 'omt2e-intro', prompt: fmt(t('在两声部对位里，{n} 属于？', '2 声対位法で {n} は？', 'In two-part counterpoint, a {n} is a…'), { n: name }),
       // 只有三类，第四个选项是一眼就能看出来的玩笑答案
       correct: label[cls], wrong: [...Object.values(label), t('看演奏者的心情', '奏者の気分しだい', 'whatever the player feels like')], n: 4,
-      hint: t('纯同度、五度、八度是完全协和；三、六度是不完全协和；二、七度和增减音程不协和。', '完全 1・5・8 度は完全協和、3・6 度は不完全協和、2・7 度と増減音程は不協和。', 'Perfect unisons, fifths, octaves: perfect consonances; thirds and sixths: imperfect; seconds, sevenths, augmented and diminished: dissonant.'),
+      hint: t('纯同度、五度、八度是完全协和；三、六度是不完全协和；纯四度、二度、七度和增减音程不协和。', '完全 1・5・8 度は完全協和、3・6 度は不完全協和、完全 4 度、2・7 度と増減音程は不協和。', 'Perfect unisons, fifths, octaves: perfect consonances; thirds and sixths: imperfect; perfect fourths, seconds, sevenths, augmented and diminished: dissonant.'),
       explain: fmt(t('{n} 是{c}。（纯四度在两声部对位里按不协和处理。）', '{n} は{c}。（完全 4 度は 2 声の対位法では不協和として扱う。）', 'A {n} is a {c}. (The perfect fourth counts as dissonant in two-part counterpoint.)'), { n: name, c: label[cls] }) });
   } },
   motion: { ref: 'omt2e-intro', make(rng) {

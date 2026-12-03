@@ -303,8 +303,8 @@ const EXT_B1_2 = {
         id: 'b12x-e2', type: 'demo', ref: 'omt2e-rhythm',
         title: t('进阶 2 · 第二个点加第一个点的一半', '発展 2・2 つ目の点は 1 つ目の半分', 'Advanced 2 · The second dot adds half the first'),
         steps: [
-          { text: t('附点加上音符本身的一半：附点四分 = 四分 + 八分 = 三个八分音符。', '付点は音符の半分を足す：付点 4 分 = 4 分 + 8 分 = 8 分 3 つ。', 'A dot adds half the note: dotted quarter = quarter + eighth = three eighths.'), visual: { kind: 'blocks', rows: [{ label: t('附点四分', '付点 4 分', 'dotted quarter'), cells: ['♩', '+ ♪'] }, { label: t('等于', '＝', 'equals'), cells: ['♪', '♪', '♪'] }] } },
-          { text: t('第二个点再加"第一个点"的一半：双附点四分 = 四分 + 八分 + 十六分 = 七个十六分音符，也就是原来的 1¾ 倍。', '2 つ目の点は「1 つ目の点」の半分：複付点 4 分 = 4 分 + 8 分 + 16 分 = 16 分 7 つ、元の 1¾ 倍。', 'A second dot adds half of the first dot: double-dotted quarter = quarter + eighth + sixteenth = seven sixteenths, 1¾ times the original.'), visual: { kind: 'blocks', rows: [{ label: t('双附点四分', '複付点 4 分', 'double-dotted quarter'), cells: ['4', '+ 2', '+ 1'] }, { label: t('十六分音符', '16 分音符', 'sixteenths'), cells: ['= 7'] }] } },
+          { text: t('附点加上音符本身的一半：附点四分 = 四分 + 八分 = 三个八分音符。', '付点は音符の半分を足す：付点 4 分 = 4 分 + 8 分 = 8 分 3 つ。', 'A dot adds half the note: dotted quarter = quarter + eighth = three eighths.'), visual: { kind: 'values', rows: [{ seq: [{ d: 'q', dots: 1 }, '=', { d: 'q' }, '+', { d: 'e' }] }] } },
+          { text: t('第二个点再加"第一个点"的一半：双附点四分 = 四分 + 八分 + 十六分 = 七个十六分音符，也就是原来的 1¾ 倍。', '2 つ目の点は「1 つ目の点」の半分：複付点 4 分 = 4 分 + 8 分 + 16 分 = 16 分 7 つ、元の 1¾ 倍。', 'A second dot adds half of the first dot: double-dotted quarter = quarter + eighth + sixteenth = seven sixteenths, 1¾ times the original.'), visual: { kind: 'values', rows: [{ seq: [{ d: 'q', dots: 2 }, '=', { d: 'q' }, '+', { d: 'e' }, '+', { d: 's' }] }] } },
         ],
       },
       {

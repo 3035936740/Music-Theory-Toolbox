@@ -46,6 +46,7 @@ import { MORE_TOURS } from './learn_tours_more.js?v=20261005-j2';
 import { withStepDemos } from './learn_guide_demos.js?v=20261007-piano-sync1';
 import { withDecoys } from './learn_decoys.js?v=20261006-clarity1';
 import { clarifyQuestion } from './learn_question_clarity.js?v=20261010-boss1';
+import { LESSON_NOTES } from './learn_lesson_notes.js';
 
 const BRANCHES = { ...B_BASICS, ...B_HARMONY, ...B_MELODY, ...B_JAZZ, ...B_WORLD, ...B_MODERN };
 
@@ -84,13 +85,32 @@ function withTour(unit) {
 
 /** 其余引导卡（learn_tours_more.js，键为 `关卡键#卡片序号`）也配上图和标注 */
 function applyMore(levelKey, cards) {
+  const notes = LESSON_NOTES[levelKey];
+  const firstGuide = notes ? cards.findIndex((card) => card.type === 'guide') : -1;
   return cards.map((card, i) => {
     const extra = MORE_TOURS[`${levelKey}#${i}`];
     // 三个选项的选择题补成四个、不到四对的连线题补成四对（learn_decoys.js）
     if (card.type !== 'guide') return clarifyQuestion(withDecoys(card), levelKey.split(':')[0]);
-    if (!extra) return withStepDemos(card, `${levelKey}#${i}`);
-    const demo = card.demo && extra.dropKeys ? (({ keys, ...rest }) => rest)(card.demo) : card.demo;
-    return withStepDemos({ ...card, visual: extra.visual || card.visual, tour: extra.tour, ...(demo ? { demo } : {}) }, `${levelKey}#${i}`);
+    if (extra) {
+      const demo = card.demo && extra.dropKeys ? (({ keys, ...rest }) => rest)(card.demo) : card.demo;
+      card = { ...card, visual: extra.visual || card.visual, tour: extra.tour, ...(demo ? { demo } : {}) };
+    }
+    const guide = withStepDemos(card, `${levelKey}#${i}`);
+    if (i !== firstGuide) return guide;
+    if (guide.beginner) {
+      // 分镜引导每一步都对应可见场景和听例，补充说明跟在最后一个示范场景里。
+      const last = guide.steps.at(-1);
+      const recap = Object.fromEntries(Object.keys(last).map((lang) => [
+        lang, [last[lang], ...notes.map((step) => step[lang])].join(' '),
+      ]));
+      return { ...guide, steps: [...guide.steps.slice(0, -1), recap] };
+    }
+    return {
+      ...guide,
+      steps: [...guide.steps, ...notes],
+      ...(guide.tour && { tour: [...guide.tour, ...notes.map(() => [])] }),
+      ...(guide.stepDemos && { stepDemos: [...guide.stepDemos, ...notes.map(() => null)] }),
+    };
   });
 }
 

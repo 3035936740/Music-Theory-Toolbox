@@ -352,7 +352,7 @@ function notation({ staves = [{ clef: 'treble' }], brace = false, notes = [], co
     const p = placePitch(clefId, n.p);
     if (!p) return;
     const x = noteStart + (n.col ?? i) * step + step / 2 - 8 + (n.dx ?? 0);
-    const note = drawNote(c.root, { x, top: tops[n.s], position: p.position, duration: n.d || 'q', dot: n.dot, accidental: n.acc || p.accidental ? p.accidental : undefined, className: n.lit ? 'is-lit' : '' });
+    const note = drawNote(c.root, { x, top: tops[n.s], position: p.position, duration: n.d || 'q', dots: n.dots ?? Number(Boolean(n.dot)), accidental: n.acc || p.accidental ? p.accidental : undefined, className: n.lit ? 'is-lit' : '' });
     clickable(note.el, play, [midiOf(p)]);
     note.el.setAttribute('data-col', String(n.group ?? n.col ?? i));
     if (n.part !== undefined) note.el.setAttribute('data-part', String(n.part));
@@ -411,7 +411,8 @@ function values({ rows = ['w', 'h', 'q', 'e'], labels = [] } = {}) {
         previous = null;
         return;
       }
-      const note = item.rest ? drawRest(c.root, { x, top: top - 10, duration: item.d, dots: item.dot ? 1 : 0 }) : drawNote(c.root, { x, top, position: 2, duration: item.d, dot: item.dot });
+      const dots = item.dots ?? Number(Boolean(item.dot));
+      const note = item.rest ? drawRest(c.root, { x, top: top - 10, duration: item.d, dots }) : drawNote(c.root, { x, top, position: 2, duration: item.d, dots });
       if (item.tie && previous) {
         add(c.root, 'path', { d: `M ${previous.x + 4} ${headY + 7} Q ${(previous.x + x) / 2} ${headY + 18} ${x - 4} ${headY + 7}`, class: 'lv-tie' });
       }

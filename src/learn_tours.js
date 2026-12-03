@@ -18,6 +18,7 @@ export const TOURS = {
       [m(keys(61, 63), t('两个一组的黑键', '2 つ組の黒鍵', 'group of two')), m(keys(66, 68, 70), t('三个一组的黑键', '3 つ組の黒鍵', 'group of three')), m('k64', t('白键用字母命名', '白鍵は文字で呼ぶ', 'white keys: letters'), 'below')],
       m(keys(60, 61), t('紧挨着的两个键 = 半音', '隣り合う 2 鍵 = 半音', 'neighbours = half step')),
       m(keys(60, 62), t('两个半音 = 全音', '半音 2 つ = 全音', 'two half steps = whole step')),
+      m('k61', 'C♯ = D♭'),
     ],
   },
   staff: {
@@ -30,6 +31,7 @@ export const TOURS = {
       [m(['clef0', 'n0'], t('高音谱号绕着第二线 G', 'ト音記号は第 2 線の G', 'treble clef: G line')), m(['clef1', 'n1'], t('低音谱号的点在第四线 F', 'ヘ音記号の点は第 4 線の F', 'bass clef dot: F line'), 'below')],
       m(['ledger2', 'head2'], t('加线：写不下的音往上接', '加線：上に延ばす', 'ledger line')),
       [m('brace', t('大谱表', '大譜表', 'grand staff')), m(['n3'], t('中央 C = C4', '中央の C = C4', 'middle C = C4'), 'below')],
+      m('n3', t('从 C 开始新的八度', 'C から新しいオクターヴ', 'a new octave starts on C'), 'below'),
     ],
   },
   rhythm: {
@@ -52,6 +54,7 @@ export const TOURS = {
       m(keys(60, 62, 64, 67, 69), t('宫 商 角 徵 羽', '宮 商 角 徴 羽', 'gong shang jue zhi yu')),
       m('k60', t('C 当作"宫"', 'C を「宮」に', 'C as gong')),
       m(keys(64, 67), t('相邻两音之间没有半音', '隣どうしに半音はない', 'no half steps between neighbours')),
+      [m(keys(60, 64), t('宫到角：大三度', '宮から角：長 3 度', 'gong to jue: major third')), m('k69', t('A 作主音：羽调式', 'A が主音：羽調式', 'A as tonic: yu mode'), 'below')],
     ],
   },
   major: {
@@ -60,6 +63,7 @@ export const TOURS = {
     tour: [
       [m(keys(64, 65), t('3–4：半音', '3–4：半音', '3–4: half')), m(keys(71, 72), t('7–8：半音', '7–8：半音', '7–8: half'))],
       m(keys(60, 72), t('从 C 开始：全是白键', 'C から：白鍵だけ', 'from C: all white keys'), 'below'),
+      null,
       null,
     ],
   },
@@ -71,6 +75,7 @@ export const TOURS = {
       [m(keys(59, 60), t('H', 'H', 'H')), m(keys(64, 65), t('H', 'H', 'H'))],
       m(keys(67, 68), t('和声小调：第 7 音升高半音', '和声的短音階：第 7 音を半音上げる', 'harmonic minor: raise the 7th')),
       m('k57', t('A 小调 ↔ C 大调：关系调', 'イ短調 ↔ ハ長調：平行調', 'A minor ↔ C major: relative')),
+      m('k57', t('C 大调第 6 音是 A', 'C 長調の第 6 音は A', 'A is degree 6 of C major')),
     ],
   },
   modes: {
@@ -90,11 +95,12 @@ export const TOURS = {
   },
   intervals: {
     dropKeys: true,
-    visual: { kind: 'piano', from: 60, to: 67, lit: [60, 64], names: 'white', labels: { 61: '1', 62: '2', 63: '3', 64: '4' } },
+    visual: { kind: 'piano', from: 60, to: 72, lit: [60, 64], names: 'white', labels: { 61: '1', 62: '2', 63: '3', 64: '4' } },
     tour: [
       m(keys(61, 62, 63, 64), t('数半音：4 个', '半音を数える：4 つ', 'count half steps: 4')),
       m(keys(60, 62, 64), t('只数字母：C D E = 三度', '文字だけ：C D E = 3 度', 'count letters: C D E = 3rd'), 'below'),
       m(keys(60, 64), t('大三度', '長 3 度', 'major third')),
+      m(keys(60, 63, 64, 67, 72), t('小三度、大三度、纯五度、八度', '短 3 度・長 3 度・完全 5 度・8 度', 'minor third, major third, fifth, octave'), 'below'),
     ],
   },
   intervalqual: {
@@ -422,17 +428,19 @@ export const TOURS = {
     visual: {
       kind: 'beats',
       rows: [
-        { label: t('二拍子', '2 拍子', 'duple'), groups: [2, 2] },
-        { label: t('三拍子', '3 拍子', 'triple'), groups: [3, 3] },
+        { label: t('二拍子', '2 拍子', 'duple'), groups: [2] },
+        { label: t('三拍子', '3 拍子', 'triple'), groups: [3] },
         { label: t('四拍子', '4 拍子', 'quadruple'), groups: [4] },
-        { label: t('单拍子', '単純拍子', 'simple'), groups: [1, 1, 1], sub: 2 },
-        { label: t('复拍子', '複合拍子', 'compound'), groups: [1, 1, 1], sub: 3 },
+        { label: '3/4', groups: [1, 1, 1], sub: 2 },
+        { label: '6/8', groups: [1, 1], sub: 3 },
       ],
     },
     tour: [
       m('r2', t('一下一下的脉冲 = 拍', '規則的な鼓動 = 拍', 'the steady pulse = beats')),
       m(['r0', 'r1', 'r2'], t('两个、三个、四个一组', '2・3・4 つずつ', 'groups of 2, 3 or 4')),
       [m('r3', t('每拍分两份', '1 拍を 2 つに', 'beat splits in 2')), m('r4', t('每拍分三份', '1 拍を 3 つに', 'beat splits in 3'), 'below')],
+      m('r3', t('3 个四分音符拍', '4 分音符の拍が 3 つ', '3 quarter-note beats')),
+      m('r4', t('6 个八分音符，分成 2 拍', '8 分音符 6 個を 2 拍に', '6 eighth notes in 2 beats'), 'below'),
     ],
   },
   swing: {

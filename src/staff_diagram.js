@@ -85,7 +85,7 @@ export function drawBrace(parent, { x, top, bottom }) {
  * 一个音符：position（相对 clef 的位置）、duration：w 全 / h 二分 / q 四分 / e 八分 / s 十六分；dot 附点；accidental 显示的临时记号（undefined 不显示）
  * 返回符头、加线和整个音符的包围盒
  */
-export function drawNote(parent, { x, top, position, duration = 'q', dot = false, accidental, className = '' }) {
+export function drawNote(parent, { x, top, position, duration = 'q', dot = false, dots = Number(dot), accidental, className = '' }) {
   const g = svgNode(parent, 'g', { class: `sd-note ${className}` });
   const y = positionY(top, position);
   const ledgers = ledgerPositions(position).map((p) => {
@@ -107,10 +107,10 @@ export function drawNote(parent, { x, top, position, duration = 'q', dot = false
       svgNode(g, 'path', { d: up ? `M ${sx} ${fy} C ${sx + 2} ${fy + 7} ${sx + 10} ${fy + 9} ${sx + 7} ${fy + 18}` : `M ${sx} ${fy} C ${sx + 2} ${fy - 7} ${sx + 10} ${fy - 9} ${sx + 7} ${fy - 18}`, class: 'sd-flag' });
     }
   }
-  if (dot) svgNode(g, 'circle', { cx: x + 11, cy: position % 2 === 0 ? y - GAP / 2 : y, r: 1.9, class: 'sd-dot' });
+  for (let i = 0; i < dots; i += 1) svgNode(g, 'circle', { cx: x + 11 + i * 5, cy: position % 2 === 0 ? y - GAP / 2 : y, r: 1.9, class: 'sd-dot' });
   if (accidental !== undefined) drawAccidental(g, accidental, x - 18, y);
   const left = accidental !== undefined ? x - 23 : ledgers.length ? x - 12 : x - 8;
-  const right = dot ? x + 14 : flagsRight(duration, x);
+  const right = Math.max(flagsRight(duration, x), dots ? x + 14 + (dots - 1) * 5 : x);
   const boxTop = Math.min(stemTop, y - 6); const boxBottom = Math.max(stemBottom, y + 6);
   return { el: g, head: { x: x - 8, y: y - 6, w: 16, h: 12 }, box: { x: left, y: boxTop, w: right - left, h: boxBottom - boxTop }, ledgers, y };
 }

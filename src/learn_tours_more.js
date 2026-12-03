@@ -81,10 +81,11 @@ export const MORE_TOURS = {
     ],
   },
   'rhythm:2#0': {
-    visual: { kind: 'values', rows: [{ seq: [{ d: 'h', dot: true }, '=', { d: 'h' }, '+', { d: 'q' }] }, { seq: [{ d: 'h' }, '+', { d: 'q' }, '+', { d: 'e' }] }], labels: [t('附点', '付点', 'dotted'), t('双附点', '複付点', 'double-dotted')] },
+    visual: { kind: 'values', rows: [{ seq: [{ d: 'h', dots: 1 }, '=', { d: 'h' }, '+', { d: 'q' }] }, { seq: [{ d: 'h', dots: 2 }, '=', { d: 'h' }, '+', { d: 'q' }, '+', { d: 'e' }] }, { seq: [{ d: 'q', dots: 2 }, '=', { d: 'q' }, '+', { d: 'e' }, '+', { d: 's' }] }], labels: [t('附点', '付点', 'dotted'), t('双附点二分', '複付点 2 分', 'double-dotted half'), t('双附点四分', '複付点 4 分', 'double-dotted quarter')] },
     tour: [
       m('row0', t('加上本身的一半', '自分の半分を足す', 'adds half the note')),
-      m('row1', t('2 + 1 + ½ = 3½ 拍', '2 + 1 + ½ = 3½ 拍', '2 + 1 + ½ = 3½ beats'), 'below'),
+      m('row1', t('原时值 + ½ + ¼', '元の音価 + ½ + ¼', 'original value + ½ + ¼'), 'below'),
+      m('row2', t('4 + 2 + 1 个十六分音符', '16 分音符 4 + 2 + 1 個', '4 + 2 + 1 sixteenths'), 'below'),
     ],
   },
   'rhythm:3#0': {
@@ -99,6 +100,7 @@ export const MORE_TOURS = {
     tour: [
       m('row0', t('都换成八分音符来数', '8 分音符に換算', 'count in eighths')),
       m('row1', t('附点加一半', '付点は半分足す', 'a dot adds half'), 'below'),
+      null,
     ],
   },
   'pentatonic:1#0': {
@@ -120,6 +122,7 @@ export const MORE_TOURS = {
     tour: [
       [m(keys(64, 67), t('小三度缺口', '短 3 度のすき間', 'minor-third gap')), m(keys(69, 72), t('小三度缺口', '短 3 度のすき間', 'minor-third gap'))],
       [m('k65', t('清：高半音', '清：半音高い', 'qing: a half step higher'), 'below'), m('k71', t('变：低半音', '変：半音低い', 'bian: a half step lower'), 'below')],
+      m(keys(65, 66, 70, 71), 'F · F♯ · B♭ · B', 'below'),
     ],
   },
   'pentatonic:4#0': {
@@ -148,7 +151,7 @@ export const MORE_TOURS = {
     tour: [m(ns(0, 1, 2, 3, 4, 5, 6, 7), t('七个连续字母 + 升降号对上台阶', '連続する 7 文字 + 臨時記号', 'seven letters, accidentals fix the steps'))],
   },
   'major:4#0': {
-    tour: [[m(['M:G', 'M:D', 'M:A', 'M:E'], t('顺时针：升号越来越多', '時計回り：シャープが増える', 'clockwise: more sharps')), m(['M:F', 'M:Bb', 'M:Eb', 'M:Ab'], t('逆时针：降号越来越多', '反時計回り：フラットが増える', 'counter-clockwise: more flats'), 'below')]],
+    tour: [[m(['M:G', 'M:D', 'M:A', 'M:E'], t('顺时针：升号越来越多', '時計回り：シャープが増える', 'clockwise: more sharps')), m(['M:F', 'M:Bb', 'M:Eb', 'M:Ab'], t('逆时针：降号越来越多', '反時計回り：フラットが増える', 'counter-clockwise: more flats'), 'below')], m(['M:C', 'M:G', 'M:D', 'M:A', 'M:E'], 'C → G → D → A → E')],
   },
   'minor:1#0': {
     visual: piano(57, 69, [57, 59, 60, 62, 64, 65, 68, 69], { names: 'white', labels: { 68: 'G♯' } }),
@@ -175,6 +178,7 @@ export const MORE_TOURS = {
     tour: [
       m('row0', t('小调的七个和弦', '短調の 7 和音', 'the seven chords in minor')),
       [m('c1-4', t('v → V', 'v → V', 'v → V'), 'below'), m('c1-6', t('VII → vii°', 'VII → vii°', 'VII → vii°'), 'below')],
+      m('c1-6', 'G♯–B–D = vii°', 'below'),
     ],
   },
   'modes:1#0': {
@@ -218,10 +222,11 @@ export const MORE_TOURS = {
     tour: [
       [m(ns(0, 1), t('都在线上：三度', 'どちらも線：3 度', 'both on lines: a 3rd')), m(ns(2, 3), t('一线一间：二度', '線と間：2 度', 'line and space: a 2nd'), 'below')],
       [m(ns(0, 1), t('4 个半音：大三度', '半音 4 つ：長 3 度', '4 half steps: M3')), m(ns(4, 5), t('3 个半音：小三度', '半音 3 つ：短 3 度', '3 half steps: m3'), 'below')],
+      null,
     ],
   },
   'intervals:4#0': {
-    visual: { kind: 'blocks', rows: [{ label: t('完全协和', '完全協和', 'perfect'), cells: cells('1', '5', '8') }, { label: t('不完全协和', '不完全協和', 'imperfect'), cells: cells('3', '6') }, { label: t('不协和', '不協和', 'dissonant'), cells: cells('2', '7', t('增 / 减', '増 / 減', 'aug / dim')) }] },
+    visual: { kind: 'blocks', rows: [{ label: t('完全协和', '完全協和', 'perfect'), cells: cells('1', '5', '8') }, { label: t('不完全协和', '不完全協和', 'imperfect'), cells: cells('3', '6') }, { label: t('不协和', '不協和', 'dissonant'), cells: cells('2', '4', '7', t('增 / 减', '増 / 減', 'aug / dim')) }] },
     tour: [
       m('row2', t('不稳定，想往别处去', '不安定で動きたい', 'unstable, wants to move'), 'below'),
       [m('row0', t('完全协和', '完全協和', 'perfect consonance')), m('row1', t('不完全协和', '不完全協和', 'imperfect consonance'), 'below')],
@@ -232,6 +237,7 @@ export const MORE_TOURS = {
     tour: [
       null,
       [m(ns(0, 1), 'C–F♯'), m(ns(2, 3), t('C–G♭：同音不同度数', 'C–G♭：同じ音、別の度数', 'C–G♭: same sound, other number'), 'below')],
+      null,
     ],
   },
   'intervalqual:2#0': {
@@ -246,6 +252,7 @@ export const MORE_TOURS = {
     tour: [
       m(ns(0, 1), t('单音程：八度以内', '単音程：オクターヴ以内', 'simple: within an octave')),
       m(ns(2, 3), t('九度 = 八度 + 二度', '9 度 = 8 度 + 2 度', '9th = octave + 2nd'), 'below'),
+      null,
     ],
   },
   'intervalqual:4#0': {
@@ -677,15 +684,15 @@ export const MORE_TOURS = {
   // ======================= 节奏与爵士 =======================
   'meter:1#0': {
     visual: { kind: 'beats', rows: [{ label: '3/4', groups: [1, 1, 1], sub: 2 }, { label: '6/8', groups: [1, 1], sub: 3 }] },
-    tour: [m('r1', t('6/8：两拍，每拍三份', '6/8：2 拍、1 拍 3 つ', '6/8: two beats, three each'), 'below'), [m('r0', t('三拍，每拍两份', '3 拍、1 拍 2 つ', 'three beats, two each')), m('r1', t('音符总数一样，重音不同', '音の数は同じ、アクセントが違う', 'same notes, different accents'), 'below')]],
+    tour: [m('r0', t('3/4：三拍，每拍两份', '3/4：3 拍、1 拍 2 つ', '3/4: three beats, two each')), m('r1', t('6/8：两拍，每拍三份', '6/8：2 拍、1 拍 3 つ', '6/8: two beats, three each'), 'below'), [m('r0', '2 + 2 + 2'), m('r1', '3 + 3', 'below')]],
   },
   'meter:2#0': {
-    visual: { kind: 'beats', rows: [{ label: '5/8', groups: [2, 3] }, { label: '7/8', groups: [2, 2, 3] }] },
-    tour: [m(['g0-0', 'g0-1'], t('一长一短：2 + 3', '長短：2 + 3', 'short–long: 2 + 3')), m('r1', t('aksak：跛行', 'アクサク：足を引きずる', 'aksak: limping'), 'below')],
+    visual: { kind: 'beats', rows: [{ label: '5/8', groups: [2, 3] }, { label: '7/8', groups: [2, 2, 3] }, { label: '8/8', groups: [3, 3, 2] }] },
+    tour: [m(['g0-0', 'g0-1'], t('一短一长：2 + 3', '短長：2 + 3', 'short–long: 2 + 3')), m('r1', t('长短拍组', '長短のまとまり', 'unequal beats'), 'below'), m('r2', '3 + 3 + 2 = 8', 'below')],
   },
   'meter:3#0': {
     visual: { kind: 'blocks', rows: [{ arrows: true, cells: cells('3/16', '2/16', '3/16', '…') }, { cells: [{ text: t('复合节拍', 'ポリメーター', 'polymeter'), sub: t('两种拍子同时', '2 つの拍子が同時に', 'two meters at once') }, { text: t('节拍转换', 'メトリック・モジュレーション', 'metric modulation'), sub: t('时值对上时值', '音価を合わせる', 'note value = note value') }] }] },
-    tour: [m('row0', t('不断换拍号（《春之祭》结尾）', '拍子が変わり続ける（《春の祭典》終わり）', 'ever-changing meters (end of The Rite)')), m('row1', t('两种做法', '2 つの手法', 'two techniques'), 'below')],
+    tour: [m('row0', t('不断换拍号（《春之祭》结尾）', '拍子が変わり続ける（《春の祭典》終わり）', 'ever-changing meters (end of The Rite)')), m('row1', t('两种做法', '2 つの手法', 'two techniques'), 'below'), null],
   },
   'meter:4#0': {
     visual: { kind: 'blocks', rows: [{ label: t('每拍几份', '1 拍の分割', 'beat division'), cells: [{ text: '2', sub: t('单拍子', '単純', 'simple') }, { text: '3', sub: t('复拍子', '複合', 'compound') }] }, { label: t('每小节几拍', '1 小節の拍数', 'beats per bar'), cells: [{ text: '2' }, { text: '3' }, { text: '4' }] }] },

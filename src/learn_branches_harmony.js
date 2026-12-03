@@ -936,7 +936,7 @@ export const BRANCHES = {
         title: t('先找目标，再往上纯五度', 'まず目標、次に完全 5 度上', 'Find the target, go up a perfect fifth'),
         steps: [
           t('V/x 的根音 = x 的根音往上纯五度，做成大三和弦或属七和弦。C 大调的 V/ii = A（A C♯ E）。听：I – V/ii – ii。', 'V/x の根音 = x の根音の完全 5 度上、長三和音か属七にする。C 長調の V/ii = A（A C♯ E）。聴いて：I – V/ii – ii。', 'The root of V/x is a perfect fifth above x’s root, made major or dominant seventh. In C, V/ii = A (A C♯ E). Listen: I – V/ii – ii.'),
-          t('也可以想成：把和 x 同根音的调内和弦改成大三和弦（如 ii 变成 II♯ = V/V）。', '同じ根音の調内和音を長三和音に変えると考えてもよい（ii → II♯ = V/V など）。', 'Or think of it as altering the diatonic chord on that root to major (ii becomes II♯ = V/V).'),
+          t('先找目标 x 的根音，再往上数纯五度，那里才是 V/x 的根音。例如 C 大调的 V/V 以 D 为根，把 Dm 的 F 升为 F♯ 得到 D；加上小七音 C 得 D7。', '目標 x の根音から完全 5 度上が V/x の根音。C 長調の V/V なら根音は D で、Dm の F を F♯ にすれば D、短 7 度 C を加えれば D7。', 'Find the root of x, then go up a perfect fifth to find the root of V/x. In C major, V/V is rooted on D. Raise F in Dm to F♯ to make D major, then add C for D7.'),
         ] },
       G('secondaryDominant', 5),
     ]),

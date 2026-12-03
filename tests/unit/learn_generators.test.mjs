@@ -69,3 +69,12 @@ test('scale library matches the chord-scale reference', async () => {
     if (match) assert.deepEqual(s.iv, match.intervals, s.id);
   });
 });
+
+test('altered scale questions teach the altered dominant and play a voicing inside the scale', () => {
+  const choices = [0, 0, 0.5];
+  const card = GENERATORS.scaleLibrary.make(() => choices.shift() ?? 0.5, { ids: ['altered_dominant'] });
+  assert.equal(card.options[card.answer], 'C7alt');
+  assert.match(card.explain.en, /C E G♭ B♭/);
+  assert.deepEqual(card.audio.chord.map((note) => note % 12), [0, 4, 6, 10]);
+  assert.ok(card.audio.chord.every((note) => card.audio.notes.some((pitch) => pitch % 12 === note % 12)));
+});

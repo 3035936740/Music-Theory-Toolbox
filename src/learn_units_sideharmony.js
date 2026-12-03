@@ -841,7 +841,7 @@ export const UNITS = [
             ],
             title: t('add 与 9 不一样，sus 去掉三音', 'add と 9 は違う、sus は 3 音を除く', 'add is not 9; sus removes the third'),
             steps: [
-              t('Cadd9 = C E G 加上 D，不含七音；C9 则表示下面的七音（B♭）也在：C E G B♭ D。延伸音意味着它下面的延伸音也都包含在内。', 'Cadd9 = C E G に D、7 度なし。C9 は下の 7 度（B♭）も含む：C E G B♭ D。延長音は下の延長音も含む。', 'Cadd9 = C E G plus D with no seventh; C9 implies the seventh too: C E G B♭ D. An extension implies the extensions below it.'),
+              t('Cadd9 = C E G 加 D，七音不用加；C9 依据属七往上加 D，B♭ 是七音。扩展到 11、13 时仍按叠置三度理解，实际演奏可能省略一些中间音。', 'Cadd9 は C E G に D を足し、7 音は加えない。C9 は属七に D を加え、B♭ が 7 音。11 や 13 は 3 度重ねで考え、実際の演奏では途中の音を省くことがある。', 'Cadd9 adds D to C E G without adding a seventh. C9 adds D to the dominant seventh, whose seventh is B♭. Think of 11ths and 13ths as further stacked thirds; a voicing may leave out intermediate notes.'),
               t('sus 和弦用别的音代替三音：Csus（sus4）= C F G，Csus2 = C D G。名字来自四度往三度解决的挂留，所以 sus 和弦后面常接同根音的普通和弦（但不是必须）。', 'sus は 3 音を別の音に代える：Csus（sus4）= C F G、Csus2 = C D G。4 度が 3 度へ解決する掛留から来た名前で、同じ根音の普通の和音が続くことが多い（必須ではない）。', 'A sus chord replaces the third: Csus (sus4) = C F G, Csus2 = C D G. The name comes from a 4–3 suspension, so a sus chord is often followed by the plain chord on the same root (not required).'),
             ] },
           { type: 'choice', ref: 'omt2e-chord-symbols',

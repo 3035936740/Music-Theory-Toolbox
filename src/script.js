@@ -727,7 +727,11 @@ document.addEventListener("DOMContentLoaded", () => {
       mountOnce(el, () => mountStaffReading(el, { playChord }));
       dispatchInitialQuery('staff', 'panel-staff-body');
     }
-    if (feature === 'learn') { const el = document.getElementById('panel-learn-body'); mountOnce(el, () => mountLearn(el, { playChord, stopAudio: interruptIfActive })); }
+    if (feature === 'learn') {
+      const el = document.getElementById('panel-learn-body');
+      mountOnce(el, () => mountLearn(el, { playChord, stopAudio: interruptIfActive }));
+      if (!hashAtShow.q) whenMounted(el).then(() => el?.restoreLearnMapPosition?.());
+    }
     // 每个工具顶部的"看不懂？玩教程"：跳到对应的闯关关卡
     const tutorialButton = document.getElementById('tutorial-link');
     if (tutorialButton) {

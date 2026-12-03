@@ -26,11 +26,13 @@ export const UNITS = [
         tour: [
           m(['row0', 'row1'], t('两条节奏同时进行', '2 つのリズムを同時に', 'two rhythms at once')),
           m(['c0-0', 'c1-0'], t('只有第一下一起响', '最初の 1 打だけが重なる', 'only the first stroke coincides'), 'below'),
+          null,
         ],
         title: t('3 对 2：两条节奏一起走', '3 対 2：2 つのリズムが一緒に進む', '3 against 2: two rhythms together'),
         steps: [
           t('复节奏是两种以上的节奏同时进行，而且它们不能简单地看成同一个拍子的派生。最常见的是 3 对 2：同一段时间里一条打 3 下，另一条打 2 下。', 'ポリリズムは 2 つ以上のリズムが同時に進み、同じ拍子から簡単に導けないもの。いちばん多いのは 3 対 2：同じ時間に一方が 3 打、もう一方が 2 打。', 'Polyrhythm is two or more rhythms at once that are not simply derived from one meter. The commonest is 3 against 2: in the same span one part plays 3 strokes, the other 2.'),
           t('把这段时间切成 6 格（3 和 2 的最小公倍数）：3 的那条在第 1、3、5 格，2 的那条在第 1、4 格，只有第 1 格一起响。', 'この時間を 6 マス（3 と 2 の最小公倍数）に分けると、3 の方は 1・3・5 マス、2 の方は 1・4 マス。重なるのは 1 マス目だけ。', 'Cut the span into 6 cells (the least common multiple of 3 and 2): the 3-part hits cells 1, 3, 5, the 2-part cells 1 and 4 — only cell 1 coincides.'),
+          t('最小公倍数就是两边都能整除的最小格数。先列倍数，例如 4 的倍数是 4、8、12、16、20，5 的倍数是 5、10、15、20，所以 5 对 4 用 20 格。', '最小公倍数は両方の数で割り切れる最小の数です。例えば 4 の倍数は 4・8・12・16・20、5 は 5・10・15・20。5 対 4 は 20 マスです。', 'The least common multiple is the smallest grid size divisible by both counts. Multiples of 4 are 4, 8, 12, 16, 20; multiples of 5 are 5, 10, 15, 20. A 5:4 grid therefore needs 20 cells.'),
         ] },
       { type: 'choice', ref: 'wiki-polyrhythm',
         prompt: t('3 对 2 的共同网格要切成几格？', '3 対 2 の共通グリッドは何マス？', 'How many cells does the common grid for 3 against 2 need?'),
@@ -122,7 +124,7 @@ export const UNITS = [
           { type: 'guide', ref: ['omt2e-20c-rhythm', 'wiki-metric-modulation'],
             visual: { kind: 'blocks', rows: [
               { label: t('拍不变', '拍を保つ', 'keep the beat'), arrows: true, cells: cells({ text: '♩ = 120' }, { text: t('四分 = 附点四分', '4 分 = 付点 4 分', 'quarter = dotted quarter'), lit: true }, { text: t('附点四分 = 120', '付点 4 分 = 120', 'dotted quarter = 120') }) },
-              { label: t('公式', '公式', 'formula'), cells: cells({ text: t('新速度 ÷ 旧速度', '新テンポ ÷ 旧テンポ', 'new ÷ old') }, { text: '=' }, { text: t('新小节枢纽数 ÷ 旧小节枢纽数', '新小節の枢軸数 ÷ 旧小節の枢軸数', 'pivots per new bar ÷ per old bar') }) },
+              { label: t('公式', '公式', 'formula'), cells: cells({ text: t('新速度 ÷ 旧速度', '新テンポ ÷ 旧テンポ', 'new ÷ old') }, { text: '=' }, { text: t('等长时间：新拍数 ÷ 旧拍数', '同じ時間：新しい拍数 ÷ 古い拍数', 'same duration: new beats ÷ old beats') }) },
             ] },
             tour: [
               m('row0', t('拍的长度不变 八分音符变快', '拍の長さは同じ 8 分は速く', 'same beat, faster eighths')),
@@ -131,7 +133,7 @@ export const UNITS = [
             title: t('另一种接法：拍不变，细分变', 'もう 1 つの渡し方：拍を保ち、細分を変える', 'Another bridge: keep the beat, change the subdivision'),
             steps: [
               t('拍不变：旧的四分音符 = 新的附点四分音符。拍还是那么快，但一拍里从两个八分变成三个八分，所以八分音符变快了。', '拍を保つ：古い 4 分 = 新しい付点 4 分。拍の速さは同じだが、1 拍の 8 分が 2 つから 3 つになり、8 分は速くなる。', 'Keep the beat: old quarter = new dotted quarter. The beat stays the same speed, but each beat now holds three eighths instead of two, so the eighths get faster.'),
-              t('一般的公式：新速度 ÷ 旧速度 = 新小节里枢纽时值的个数 ÷ 旧小节里枢纽时值的个数。例：4/4 四分音符 = 84，把两个二分音符的时间等于三个新的二分音符，新速度 = 84 × 3 ÷ 2 = 126。', '一般式：新テンポ ÷ 旧テンポ = 新小節の枢軸音価の数 ÷ 旧小節の枢軸音価の数。例：4/4 で 4 分 = 84、2 分 2 つの時間を新しい 2 分 3 つにすると 84 × 3 ÷ 2 = 126。', 'The general formula: new tempo ÷ old tempo = pivot values per new bar ÷ pivot values per old bar. Example: 4/4 at quarter = 84, with two half notes made equal to three new half notes, the new tempo is 84 × 3 ÷ 2 = 126.'),
+              t('一般的公式：新速度 ÷ 旧速度 = 同一段等长时间里新计速拍数 ÷ 旧计速拍数。例：4/4 四分音符 = 84，同样长的时间，旧速度写两个二分音符（四拍），新速度写三个二分音符（六拍），仍按四分音符计速，新速度 = 84 × 3 ÷ 2 = 126。', '一般式：新テンポ ÷ 旧テンポ = 同じ長さの間に入る新しい拍数 ÷ 古い拍数。例：4/4 で 4 分 = 84、2 分 2 つの時間を新しい 2 分 3 つにすると 84 × 3 ÷ 2 = 126。', 'The general formula: new tempo ÷ old tempo = new tempo beats ÷ old tempo beats in the same duration. Example: 4/4 at quarter = 84, with two half notes made equal to three new half notes, the new tempo is 84 × 3 ÷ 2 = 126.'),
             ] },
           { type: 'choice', ref: 'omt2e-20c-rhythm',
             prompt: t('"四分 = 附点四分"的节拍调制之后，八分音符怎样了？', '「4 分 = 付点 4 分」のあと、8 分音符はどうなる？', 'After "quarter = dotted quarter", what happens to the eighth notes?'),
@@ -205,7 +207,7 @@ export const UNITS = [
         title: t('先画格子，再写音符', 'まずマスを描き、それから音符', 'Grid first, notes second'),
         steps: [
           t('听写是把没见过的节奏、旋律或和弦进行写成谱。', '聴音は、見たことのないリズム・旋律・和声進行を譜面に書き取ること。', 'Dictation means writing unfamiliar rhythms, melodies or progressions into notation.'),
-          t('节奏听写的一个方法是先画"点格"：每拍一个点；听到起音画斜线，延长画横线，休止画圆圈；最后再翻译成五线谱。', 'リズム聴音の方法の 1 つは「ドット・グリッド」：1 拍に 1 点。打鍵はスラッシュ、延ばしは横線、休符は丸。最後に五線譜に直す。', 'One rhythm method is a dot grid: one dot per beat; draw a slash for each attack, a dash for a sustain and a circle for a rest, then translate into staff notation.'),
+          t('节奏听写的一个方法是先画"点格"：每拍先画一个点 ·，表示还没标记；听到起音画斜线，延长画横线，休止画圆圈；最后再翻译成五线谱。', 'リズム聴音の方法の 1 つは「ドット・グリッド」：1 拍に 1 点。打鍵はスラッシュ、延ばしは横線、休符は丸。最後に五線譜に直す。', 'One rhythm method is a dot grid: one unmarked dot · per beat; draw a slash for each attack, a dash for a sustain and a circle for a rest, then translate into staff notation.'),
         ] },
       { type: 'match', ref: 'omt-pb-dictation',
         prompt: t('点格上的记号 ↔ 意思', 'ドット・グリッドの記号 ↔ 意味', 'Dot-grid mark ↔ meaning'),
@@ -406,7 +408,7 @@ export const UNITS = [
             title: t('aeolian：一个循环、一个收束', 'エオリア：ループと終止', 'Aeolian: one loop, one cadence'),
             steps: [
               t('Aeolian 的颜色音是 le 与 te，所以有 ♭VI 和 ♭VII（虽然在小调里是本来的和弦，仍写 ♭ 以免和 vii° 混淆）。', 'エオリアの色の音は le と te。だから ♭VI と ♭VII（短調では固有の和音だが vii° と区別するため ♭ を付ける）。', 'Aeolian’s colour notes are le and te, giving ♭VI and ♭VII (native in minor, but written with flats to avoid confusion with vii°).'),
-              t('aeolian shuttle i–♭VII–♭VI–♭VII 在 i 和 ♭VI 之间往返，♭VII 作经过；aeolian cadence ♭VI–♭VII–i 是有目标的收束，常用皮卡迪三度变成全是大三和弦。', 'エオリアン・シャトル i–♭VII–♭VI–♭VII は i と ♭VI の間を往復し ♭VII が経過。エオリアン・カデンツ ♭VI–♭VII–i は目標のある終止で、ピカルディの 3 度ですべて長三和音になることも多い。', 'The aeolian shuttle i–♭VII–♭VI–♭VII moves between i and ♭VI with a passing ♭VII; the aeolian cadence ♭VI–♭VII–i is goal-directed and often ends with a Picardy third, making every chord major.'),
+              t('aeolian shuttle i–♭VII–♭VI–♭VII 在 i 和 ♭VI 之间往返，♭VII 作经过；aeolian cadence ♭VI–♭VII–i 是有目标的收束，结尾若用皮卡迪三度，就把最后的 i 的三音升高半音，改成大三和弦 I。', 'エオリアン・シャトル i–♭VII–♭VI–♭VII は i と ♭VI の間を往復し ♭VII が経過。エオリアン・カデンツ ♭VI–♭VII–i は目標のある終止で、最後の i の第 3 音を半音上げるピカルディの 3 度ですべて長三和音になることも多い。', 'The aeolian shuttle i–♭VII–♭VI–♭VII moves between i and ♭VI with a passing ♭VII; the aeolian cadence ♭VI–♭VII–i is goal-directed and can raise the final tonic chord’s third by a semitone (a Picardy third), making every chord major.'),
             ] },
           { type: 'choice', ref: 'omt-pb-modal-schemas', audio: { notes: [[44, 56, 60, 63], [46, 58, 62, 65], [48, 55, 63, 72]], mode: 'chords' },
             prompt: t('听：A♭ – B♭ – Cm，这是？', '聴いて：A♭ – B♭ – Cm。これは？', 'Listen: A♭ – B♭ – Cm. This is…'),
@@ -547,7 +549,7 @@ export const UNITS = [
         title: t('五个音 没有半音', '5 つの音、半音なし', 'Five notes, no semitones'),
         steps: [
           t('五声音阶是五个音的音集：它是自然音阶和布鲁斯音阶的子集，特点是只有五个音而且没有半音。', 'ペンタトニックは 5 音の音集合。全音階とブルース音階の部分集合で、5 音だけで半音がないのが特徴。', 'The pentatonic collection has five notes; it is a subset of the diatonic and blues collections, distinctive for its five pitches and lack of semitones.'),
-          t('它也能用连续五度构成：C G D A E 排好就是 C D E G A（自然音阶是 F C G D A E B 七个五度连在一起）。', '連続する 5 度でも作れる：C G D A E を並べると C D E G A（全音階は F C G D A E B の 7 つ）。', 'It can be built from fifths: C G D A E in order is C D E G A (the diatonic set is the seven fifths F C G D A E B).'),
+          t('它也能用连续五度构成：C G D A E 排好就是 C D E G A（自然音阶是 F C G D A E B 六个连续五度连接七个音）。', '連続する 5 度でも作れる：C G D A E を並べると C D E G A（全音階は F C G D A E B の 7 つ）。', 'It can be built from fifths: C G D A E in order is C D E G A (the diatonic set is the seven notes F C G D A E B linked by six fifths).'),
         ] },
       { type: 'choice', ref: 'omt2e-pentatonic-harmony',
         prompt: t('五声音阶和自然音阶的关系？', 'ペンタトニックと全音階の関係は？', 'How does the pentatonic relate to the diatonic collection?'),
@@ -641,11 +643,13 @@ export const UNITS = [
             visual: { kind: 'blocks', rows: [{ arrows: true, cells: cells({ text: 'C', sub: 'E = mi' }, { text: 'E♭', sub: 'E♭ = me', lit: true }, { text: 'C', sub: 'E = mi' }) }] },
             tour: [
               m(['c0-0', 'c0-1'], t('mi 和 me 先后出现', 'mi と me が続けて', 'mi then me')),
+              m(['c0-0', 'c0-1'], 'E → E♭'),
               m('c0-1', t('根音 E♭ 也在五声里（C 小五声）', '根音 E♭ もペンタ（C マイナー）', 'E♭ is a pentatonic root too (C minor pentatonic)'), 'below'),
             ],
             title: t('mi 与 me、la 与 le', 'mi と me、la と le', 'mi and me, la and le'),
             steps: [
               t('在五声根音上用平行的大三和弦，常会让"同一个音级"以两种形态出现，例如 mi 和 me、la 和 le——这叫音级冲突或交错关系。', 'ペンタの根音に平行な長三和音を乗せると、「同じ音度」が 2 つの形で現れることがある。mi と me、la と le など。これを音度の衝突・対斜という。', 'Parallel major triads on pentatonic roots often bring the "same" scale degree in two forms, such as mi and me or la and le — called scale-degree conflict or cross relation.'),
+              t('例如 C 大三是 C–E–G，E♭ 大三是 E♭–G–B♭。相对于 C，E 是 mi，E♭ 是 me，同一个第三级出现两种形态。', '例えば C–E–G と E♭–G–B♭。C を基準に E が mi、E♭ が me で、第 3 音に 2 つの形が現れます。', 'Compare C–E–G with E♭–G–B♭. With C as tonic, E is mi and E♭ is me: two forms of degree three.'),
               t('OMT 提到，这种五声根音配平行大三和弦的写法在吉他上很顺手（横按和弦平移）。', 'OMT によれば、ペンタの根音に平行な長三和音という書き方はギターで弾きやすい（バレーコードの平行移動）。', 'OMT notes that pentatonic roots with parallel major triads suit the guitar well (sliding barre chords).'),
             ] },
           { type: 'choice', ref: 'omt2e-pentatonic-harmony',

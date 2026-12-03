@@ -22,6 +22,7 @@ import { playFeedbackSound, sfxEnabled, setSfxEnabled } from './learn_sfx.js?v=2
 import { BOSSES, CAST, relationLevel, pickCameo, CAMEO_CHANCE, bossKey, parseBossKey, bossById, bossesOf, exOf, baseOf, bossOpen, bossMissing, bossCards, gateBossFor } from './learn_bosses.js?v=20261011-fix3';
 import { createBossBattle, bossIntro, bossEnding } from './learn_boss_ui.js?v=20261011-fix3';
 import { thumbFile } from './boss_sprite.js?v=20261010-cameo1';
+import { lastMapLevel, rememberMapLevel, scrollToMapNode } from './learn_map_position.js';
 
 // ---------- 调试模式：在浏览器控制台输入 class_debug(true) 打开，class_debug(false) 关闭（记在 localStorage） ----------
 const DEBUG_KEY = 'jc-learn-debug';
@@ -320,6 +321,14 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
 
   // ---------------- 地图 ----------------
   let pendingBoss = null;
+  const mapNodeKey = (key) => parseBossKey(key) || parseChapterKey(key) ? key : parseLevelKey(key).unitId;
+  function restoreMapPosition() {
+    if (!root.querySelector('.learn-chapters')) return;
+    const nodes = new Map([...root.querySelectorAll('[data-learn-level]')].map((node) => [node.dataset.learnLevel, node]));
+    const keys = [lastMapLevel('a'), loadResume()?.key, ...Object.keys(progress.units).reverse().filter((key) => isDone(progress, key))];
+    scrollToMapNode(keys.map((key) => nodes.get(mapNodeKey(key))).find(Boolean));
+  }
+  target.restoreLearnMapPosition = () => sideB ? sideB.restoreMapPosition() : restoreMapPosition();
   function renderMap() {
     endingRun?.stop?.(); endingRun = null;
     stop();
@@ -415,6 +424,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
         const unlocked = isUnlocked(UNITS, i, unlockView());
         const state = progress.units[u.id];
         const node = el('div', `learn-node offset-${k % 4}${unlocked ? '' : ' is-locked'}${state?.done ? ' is-done' : ''}${i === next ? ' is-next' : ''}`);
+        node.dataset.learnLevel = u.id;
         node.style.setProperty('--i', String(k));
         const gateText = !unlocked && u.gate && !isDone(progress, u.gate) ? BOSS_TEXT[lang].gate(tx(CAST[bossById(gateBossFor(u.id)).cast].name)) : t.locked;
         const bubble = button('learn-bubble', unlocked ? u.icon : '', () => toggleSheet(node, () => unitSheet(u, i, unlocked, undefined, gateText)));
@@ -466,6 +476,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
     watchChapters(chapterButtons);
     revealSections();
     drawTrails();
+    restoreMapPosition();
   }
 
   /**
@@ -482,6 +493,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
     const node = branch
       ? el('div', `learn-side learn-boss-side-node learn-boss-node is-ex${index % 4 === 1 ? ' is-left' : ''}${open ? '' : ' is-locked'}${state?.done ? ' is-done' : ''}`)
       : el('div', `learn-node learn-boss-node offset-${index % 4}${open ? '' : ' is-locked'}${state?.done ? ' is-done' : ''}${isNext ? ' is-next' : ''}`);
+    node.dataset.learnLevel = key;
     if (!branch) node.style.setProperty('--i', String(index));
     if (branch) node.appendChild(el('span', 'learn-side-link'));
     const missing = bossMissing(boss, UNITS, SIDES, progress);
@@ -539,6 +551,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
     const node = branch
       ? el('div', `learn-side learn-exam-side learn-exam is-${kind}${ex ? ' is-ex' : ''}${index % 4 === 1 ? ' is-left' : ''}${open ? '' : ' is-locked'}${state?.done ? ' is-done' : ''}`)
       : el('div', `learn-node learn-exam is-${kind}${ex ? ' is-ex' : ''} offset-${index % 4}${open ? '' : ' is-locked'}${state?.done ? ' is-done' : ''}`);
+    node.dataset.learnLevel = key;
     if (!branch) node.style.setProperty('--i', String(index));
     if (branch) node.appendChild(el('span', 'learn-side-link'));
     const badge = el('div', 'learn-exam-badge');
@@ -715,7 +728,8 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
     ].map((lvl) => ({ ...lvl, key: levelKey(unit.id, lvl.slot), open: isOpen(lvl.slot), state: progress.units[levelKey(unit.id, lvl.slot)] }));
     const track = el('div', 'learn-track');
     const detail = el('div', 'learn-track-detail');
-    let selected = levels.find((l) => l.open && !l.state?.done) || levels[0];
+    const last = lastMapLevel('a') || loadResume()?.key;
+    let selected = levels.find((l) => l.key === last && l.open) || levels.find((l) => l.open && !l.state?.done) || levels[0];
     const tiles = levels.map((lvl) => {
       const tile = button(`learn-track-tile${lvl.slot === 0 ? ' is-main' : ''}${lvl.slot === MIX_SLOT ? ' is-mix' : ''}${lvl.state?.done ? ' is-done' : ''}${lvl.open ? '' : ' is-locked'}`, '', () => { selected = lvl; paint(); });
       if (lvl.open) tile.appendChild(el('span', 'learn-track-mark', lvl.state?.done ? '✓' : lvl.short));
@@ -731,7 +745,10 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
       detail.append(el('span', 'learn-track-label', lvl.label), el('strong', 'learn-track-title', lvl.title));
       if (lvl.slot === MIX_SLOT || lvl.slot === 0) detail.appendChild(el('p', 'learn-muted', lvl.desc));
       detail.appendChild(el('div', 'learn-node-stars', starText(lvl.state)));
-      if (lvl.open) detail.appendChild(button('learn-btn primary wide', lvl.state?.done ? t.replay : t.start, () => startLevel(lvl.key)));
+      if (lvl.open) {
+        const resumable = loadResume()?.key === lvl.key;
+        detail.appendChild(button('learn-btn primary wide', resumable ? t.continue : lvl.state?.done ? t.replay : t.start, () => resumable ? target.resume() : startLevel(lvl.key)));
+      }
       else detail.appendChild(el('p', 'learn-muted', prerequisiteText(unit, lvl.slot) || t.branchLocked));
     }
     paint();
@@ -802,6 +819,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
     const open = isSideLevelUnlocked(side, 0, unlockView());
     const done = unitFullyDone(progress, side.id);
     const wrap = el('div', `learn-side${k % 4 === 1 ? ' is-left' : ''}${open ? '' : ' is-locked'}${done ? ' is-done' : ''}${isDone(progress, side.id) ? ' is-started' : ''}`);
+    wrap.dataset.learnLevel = side.id;
     const lockedText = [t.sideLocked(tx(parent.title)), prerequisiteText(side, 0)].filter(Boolean).join(' · ');
     const bubble = button('learn-bubble learn-side-bubble', open ? side.icon : '', (event) => {
       event?.stopPropagation?.();
@@ -869,6 +887,14 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
     const record = loadResume();
     if (record && (!level || record.key === level.key)) { clearResume(); notifyResume(); }
   }
+  function exitLevel() {
+    if (session && currentFrame && currentFrame.card === currentItem(session)?.card && !cardStateFor(session).submitted) {
+      cardStateFor(session).response = currentFrame.getResponse();
+    }
+    persist();
+    session = null; level = null; battle = null; currentFrame = null;
+    renderMap();
+  }
 
   /** 跳到工具：先保存学习记录，之后可从工具页的"回到教程"回到同一题 */
   function goToTool(feature, query) {
@@ -913,6 +939,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
     const record = loadResume();
     if (record && record.key !== key) { clearResume(); notifyResume(); }
     level = levelInfo(key);
+    if (key !== REVIEW_KEY_LEVEL) rememberMapLevel('a', key);
     const long = key === FINAL_KEY || key === FINAL_EX_KEY || Boolean(parseChapterKey(key));
     session = createSession({ id: key, cards: cardsFor(key) }, { shuffleQuestions: !long && !level.boss });
     if (level.boss) { session.noRetry = true; session.boss = { hits: 0, streak: 0, wrongStreak: 0, wrongs: 0, answered: 0, rematch: isDone(progress, key) }; startBoss(); return; }
@@ -954,7 +981,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
     bossIntro(b, root, {
       lines, title: level.title, theme: boss.theme, exitLabel: t.close,
       claim: boss.claim, claimLabel: boss.ex ? BOSS_TEXT[lang].exClaim : boss.playerBelief ? BOSS_TEXT[lang].playerClaim : BOSS_TEXT[lang].claim,
-      onExit: () => { forget(); session = null; level = null; battle = null; renderMap(); },
+      onExit: exitLevel,
       onFight: () => renderCard(),
     });
     // 重玩时跳过开场（个人偏好）
@@ -1000,10 +1027,10 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
     // 旧存档保存了题卡快照：回来时应用最新听例，不丢弃已展开步骤或答题记录。
     const guideKey = `${level.key}#${item.index}`;
     if (item.card.type === 'guide' && (STEP_DEMOS[guideKey] || SHARED_DEMO_CARDS.has(guideKey))) item.card = withStepDemos(item.card, guideKey);
-    const modernKey = guideKey.match(/^(nonfunctional|polytonality|atonality|spectralharmony|microtonalharmony)(?::([1-4]))?#0$/);
-    if (item.card.type === 'guide' && modernKey) {
-      const unit = [...UNITS, ...SIDES].find(u => u.id === modernKey[1]);
-      item.card = (modernKey[2] ? unit.branch[Number(modernKey[2])-1] : unit).cards.find(c => c.type === 'guide');
+    if (item.card.type === 'guide' && level.unit && level.slot !== MIX_SLOT) {
+      const cards = (level.slot ? level.unit.branch[level.slot - 1] : level.unit)?.cards;
+      const guide = cards?.[item.index];
+      if (guide?.type === 'guide') item.card = guide;
     }
     const card = item.card;
     const shell = el('div', `learn-player tone-${level.tone}`);
@@ -1022,7 +1049,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
       sfx.setAttribute('aria-pressed', String(on));
     };
     paintSfx();
-    top.append(button('learn-close', '✕', () => { forget(); session = null; level = null; battle = null; renderMap(); }), bar, sfx);
+    top.append(button('learn-close', '✕', exitLevel), bar, sfx);
     bar.setAttribute('aria-label', 'progress');
     top.firstChild.setAttribute('aria-label', t.close);
     shell.appendChild(top);
@@ -1257,6 +1284,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
         bank.appendChild(chip);
       });
       frame.setReady(blanks.every(Boolean));
+      if (!state.submitted) { state.response = [...blanks]; persist(); }
     }
     paint();
   }
@@ -1279,7 +1307,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
       showSolution: () => card.pairs.map(([a, b]) => `${tx(a)} — ${tx(b)}`).join('；'),
     });
     body.append(el('p', 'learn-muted', t.tapToPair), board);
-    const colorOf = (leftIndex) => PAIR_COLORS[Object.keys(pairs).map(Number).sort((a, b) => a - b).indexOf(leftIndex) % PAIR_COLORS.length];
+    const colorOf = (leftIndex) => PAIR_COLORS[leftIndex % PAIR_COLORS.length];
     function paint() {
       state.selectedLeft = selectedLeft;
       leftCol.replaceChildren();
@@ -1309,6 +1337,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
       });
       drawLines();
       frame.setReady(Object.keys(pairs).length === card.pairs.length);
+      if (!state.submitted) { state.response = { ...pairs }; persist(); }
     }
     /** 在两列之间画连线（浏览器里才有布局信息） */
     function drawLines() {
@@ -1317,6 +1346,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
       requestAnimationFrame?.(() => {
         const box = board.getBoundingClientRect?.();
         if (!box || !box.width) return;
+        lines.replaceChildren();
         lines.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
         Object.entries(pairs).forEach(([i, j]) => {
           const a = leftCol.querySelector(`[data-left="${i}"]`)?.getBoundingClientRect();
@@ -1434,7 +1464,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
       button('learn-debug-btn strong', dt.all3, () => apply([...[...UNITS, ...SIDES].flatMap((u) => unitLevelKeys(u.id)), ...BOSSES.map((b) => bossKey(b.id)), ...SECTIONS.flatMap((section) => [chapterKey(section.id), chapterKey(section.id, true)]), FINAL_KEY, FINAL_EX_KEY], 3)),
       button('learn-debug-btn danger', dt.clear, () => {
         if (typeof globalThis.confirm === 'function' && !globalThis.confirm(dt.confirmClear)) return;
-        progress = emptyProgress(); saveProgress(progress); review = []; saveReview(review); forget(); renderMap();
+        progress = emptyProgress(); saveProgress(progress); review = []; saveReview(review); forget(); rememberMapLevel('a', null); rememberMapLevel('b', null); renderMap();
       }),
       button('learn-debug-btn', dt.off, () => globalThis.window?.class_debug?.(false)),
     );
@@ -1714,6 +1744,7 @@ export function mountLearn(target, { playChord, stopAudio = () => {} }) {
     const record = loadResume();
     if (!record?.session) { renderMap(); return false; }
     level = levelInfo(record.key);
+    if (record.key !== REVIEW_KEY_LEVEL) rememberMapLevel('a', record.key);
     session = record.session;
     battle = null;
     renderCard();

@@ -19,7 +19,7 @@ export const BRANCHES = {
         title: t('用全音为单位量台阶', '全音を単位に段差を測る', 'Measuring steps in whole tones'),
         steps: [
           t('jins（复数 ajnas）是木卡姆的小积木，音程用全音为单位：1、¾、½、1½。', 'ジンス（複数アジュナース）はマカームの小さなブロックで、音程は全音単位：1・¾・½・1½。', 'A jins (plural ajnas) is a maqam building block, measured in whole tones: 1, ¾, ½, 1½.'),
-          t('Rast：1、¾、¾、1（5 个音）；Bayati：¾、¾、1；Hijaz：½、1½、½；Nahawand：1、½、1、1；Kurd：½、1、1。听：Jins Rast（C D E½♭ F）。', 'ラスト：1・¾・¾・1（5 音）、バヤーティー：¾・¾・1、ヒジャーズ：½・1½・½、ナハワンド：1・½・1・1、クルド：½・1・1。聴いて：ジンス・ラスト（C D E½♭ F）。', 'Rast: 1, ¾, ¾, 1 (five notes); Bayati: ¾, ¾, 1; Hijaz: ½, 1½, ½; Nahawand: 1, ½, 1, 1; Kurd: ½, 1, 1. Listen: jins Rast (C D E½♭ F).'),
+          t('Rast：1、¾、¾、1（5 个音）；Bayati：¾、¾、1；Hijaz：½、1½、½；Nahawand：1、½、1、1；Kurd：½、1、1。听：Jins Rast（C D E½♭ F G）。', 'ラスト：1・¾・¾・1（5 音）、バヤーティー：¾・¾・1、ヒジャーズ：½・1½・½、ナハワンド：1・½・1・1、クルド：½・1・1。聴いて：ジンス・ラスト（C D E½♭ F G）。', 'Rast: 1, ¾, ¾, 1 (five notes); Bayati: ¾, ¾, 1; Hijaz: ½, 1½, ½; Nahawand: 1, ½, 1, 1; Kurd: ½, 1, 1. Listen: jins Rast (C D E½♭ F G).'),
         ] },
       { type: 'match', ref: 'maqamworld-jins',
         prompt: t('jins ↔ 台阶（全音为 1）', 'ジンス ↔ 段差（全音 = 1）', 'Jins ↔ steps (whole tone = 1)'),
@@ -336,7 +336,7 @@ export const BRANCHES = {
       { type: 'guide', ref: 'wiki-harmonic-series', tool: { feature: 'micro' }, demo: { play: [[36], [48], [55], [60], [64], [67]] },
         title: t('n : (n−1)', 'n : (n−1)', 'n : (n−1)'),
         steps: [
-          t('相邻两个泛音的比是 n:(n−1)：2:1 八度，3:2 纯五度，4:3 纯四度。频率每翻一倍，音高升一个八度。', '隣り合う倍音の比は n:(n−1)：2:1 オクターヴ、3:2 完全 5 度、4:3 完全 4 度。周波数が 2 倍になるとオクターヴ上がる。', 'Neighbouring harmonics have the ratio n:(n−1): 2:1 octave, 3:2 fifth, 4:3 fourth. Each doubling of frequency is an octave.'),
+          t('基频算第 1 分音，相邻两个分音的频率比是 n:(n−1)。2:1 是八度，3:2 是纯五度，4:3 是纯四度。频率每翻一倍，音高升一个八度。', '基音を第 1 部分音と数えると、隣り合う部分音の比は n:(n−1)。2:1 はオクターヴ、3:2 は完全 5 度、4:3 は完全 4 度。周波数が 2 倍になるとオクターヴ上がる。', 'Count the fundamental as harmonic 1. Adjacent harmonics have the ratio n:(n−1): 2:1 is an octave, 3:2 a fifth, and 4:3 a fourth. Each doubling in frequency raises the pitch by an octave.'),
         ] },
       G('harmonicNumber', 3), G('ratioCents', 2),
     ]),

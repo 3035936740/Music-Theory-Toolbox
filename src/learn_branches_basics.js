@@ -153,7 +153,7 @@ export const BRANCHES = {
       { type: 'guide', ref: 'omt2e-rhythm',
         title: t('每种音符都有对应的休止符', 'どの音符にも休符がある', 'Every note value has a rest'),
         steps: [
-          t('常见休止符：全休止符、二分休止符、四分休止符、八分休止符、十六分休止符——时值和同名音符一样。', 'よく使う休符：全休符・2 分休符・4 分休符・8 分休符・16 分休符。長さは同じ名前の音符と同じ。', 'Common rests: whole, half, quarter, eighth and sixteenth — each lasts as long as the matching note.'),
+          t('常见休止符：全休止符、二分休止符、四分休止符、八分休止符、十六分休止符——比较时值时，和同名音符一样。谱上如果用全休止符表示整小节休止，就按当前小节的长度数。', 'よく使う休符：全休符・2 分休符・4 分休符・8 分休符・16 分休符。音価を比べると同名の音符と同じです。全休符が小節全体の休みを示す場合、その小節の長さになります。', 'Common rests: whole, half, quarter, eighth and sixteenth — their written values match the corresponding notes. A whole-rest symbol used as a whole-bar rest lasts for that measure.'),
           t('休止符也能加附点，规则和音符一样：加上自己的一半。', '休符にも付点がつき、規則は音符と同じ：自分の半分を足す。', 'Rests can be dotted too, with the same rule: add half of itself.'),
         ] },
       { type: 'choice', ref: 'omt2e-rhythm',
@@ -173,7 +173,8 @@ export const BRANCHES = {
         title: t('第二个点加第一个点的一半', '2 つ目の点は 1 つ目の半分', 'The second dot adds half the first'),
         steps: [
           t('一个附点：加上音符本身的一半。', '付点 1 つ：音符の半分を足す。', 'One dot adds half the note.'),
-          t('再加一个点：再加上"前一个点"的一半。所以双附点二分音符 = 2 + 1 + ½ = 3½ 个四分音符。', 'もう 1 つの点は「前の点」の半分を足す。複付点 2 分音符 = 2 + 1 + ½ = 4 分音符 3½ 個。', 'Another dot adds half of the previous dot. A double-dotted half = 2 + 1 + ½ = 3½ quarters.'),
+          t('双附点音符的右边有两个点。第二个点加第一个点的一半，也就是原时值的四分之一。双附点二分音符 = 二分＋四分＋八分 = 3½ 个四分音符。', '複付点音符の右には点が 2 つ。2 つ目は 1 つ目の半分、つまり元の音価の 1/4 を足します。複付点 2 分音符 = 2 分＋4 分＋8 分 = 4 分音符 3½ 個。', 'A double-dotted note has two dots to its right. The second adds half of the first, or a quarter of the original value. Double-dotted half = half + quarter + eighth = 3½ quarters.'),
+          t('双附点四分音符 = 四分＋八分＋十六分。换成同一个单位数，就是 4＋2＋1＝7 个十六分音符。', '複付点 4 分音符は 4 分＋8 分＋16 分。同じ音価にそろえると 16 分音符 4＋2＋1＝7 個です。', 'A double-dotted quarter equals a quarter plus an eighth plus a sixteenth. In sixteenths, that is 4 + 2 + 1 = 7.'),
         ] },
       { type: 'choice', ref: 'omt2e-rhythm',
         prompt: t('双附点四分音符等于几个十六分音符？', '複付点 4 分音符は 16 分音符いくつ？', 'A double-dotted quarter equals how many sixteenths?'),
@@ -212,6 +213,7 @@ export const BRANCHES = {
         steps: [
           t('把所有音符都换算成八分音符：全 8、二分 4、四分 2、八分 1。', 'すべて 8 分音符に換算：全 8・2 分 4・4 分 2・8 分 1。', 'Convert everything to eighths: whole 8, half 4, quarter 2, eighth 1.'),
           t('附点加一半：附点四分 = 3，附点二分 = 6。', '付点は半分を足す：付点 4 分 = 3、付点 2 分 = 6。', 'Dots add half: dotted quarter = 3, dotted half = 6.'),
+          t('双附点二分音符可换成 4＋2＋1 个八分音符；双附点四分音符则用十六分作单位，也是 4＋2＋1。', '複付点 2 分は 8 分音符 4＋2＋1 個、複付点 4 分は 16 分音符 4＋2＋1 個です。', 'A double-dotted half is 4 + 2 + 1 eighths. Use sixteenths for a double-dotted quarter, again 4 + 2 + 1.'),
         ] },
       G('noteValue', 5),
     ]),
@@ -237,7 +239,7 @@ export const BRANCHES = {
         explain: t('D 往下大二度是 C，所以 D 商调式用 C 宫的音。', 'D の長 2 度下は C。D 商調式は C 宮の音。', 'A major second below D is C, so D Shang uses the C-Gong notes.') },
       G('chineseNote', 3),
     ]),
-    L(t('五声音阶 = 五个纯五度', '五声音階 = 完全 5 度 5 つ', 'Pentatonic = a stack of fifths'), [
+    L(t('四次纯五度得到五个音', '完全 5 度を 4 回重ねる', 'Pentatonic = a stack of fifths'), [
       { type: 'guide', ref: 'omt2e-collections', visual: { kind: 'keys', keys: [60, 62, 64, 67, 69] }, demo: { play: [[48], [55], [62], [69], [76]] },
         title: t('一个接一个地叠五度', '5 度を次々に積む', 'Stacking fifths one after another'),
         steps: [
@@ -265,6 +267,7 @@ export const BRANCHES = {
         title: t('补上两个缺口', '2 つのすき間を埋める', 'Filling the two gaps'),
         steps: [
           t('五声里 E–G、A–C 是小三度的"缺口"。往缺口里加的音叫偏音：清角、变徵、闰（清羽）、变宫。', '五声の E–G と A–C は短 3 度の「すき間」。そこに加える音が偏音：清角・変徴・閏（清羽）・変宮。', 'E–G and A–C are minor-third gaps in the pentatonic. Notes added there are bian notes: qingjue, bianzhi, run (qingyu), biangong.'),
+          t('以 C 为宫，清角是 F、变徵是 F♯、闰是 B♭、变宫是 B。换宫音时保留这些相对位置：宫上方 5、6、10、11 个半音。', 'C を宮とすると清角は F、変徵は F♯、閏は B♭、変宮は B。宮を変えても上に半音 5・6・10・11 個という関係は同じです。', 'With C as gong, qingjue is F, bianzhi F♯, run B♭, and biangong B. With a different gong, keep the offsets: 5, 6, 10 and 11 semitones above it.'),
           t('"清"比旁边的正音高半音，"变"比旁边的正音低半音。', '「清」は隣の正音の半音上、「変」は半音下。', '“Qing” is a half step above a main tone, “bian” a half step below one.'),
         ] },
       G('chineseNote', 4, { heptatonic: true }),
@@ -342,6 +345,7 @@ export const BRANCHES = {
         title: t('五度圈上数格子', '五度圏でマスを数える', 'Count steps on the circle'),
         steps: [
           t('五度圈把所有大调的调号按升降号个数排成一圈：顺时针升号越来越多，逆时针降号越来越多。', '五度圏は長調を調号の数の順に一周させたもの：時計回りでシャープ、反時計回りでフラットが増える。', 'The circle orders the major keys by accidentals: sharps grow clockwise, flats counterclockwise.'),
+          t('从 0 个升降号的 C 开始，顺时针 C–G–D–A–E 对应 0、1、2、3、4 个升号，逆时针 C–F–B♭–E♭ 对应 0、1、2、3 个降号。反过来，四个升号就从 C 顺时针数四格到 E。', '調号のない C から時計回りに C–G–D–A–E で ♯ が 0・1・2・3・4 個。反時計回りの C–F–B♭–E♭ では ♭ が 0・1・2・3 個。♯ が 4 個なら C から時計回りに 4 つ進んで E です。', 'Start at C with no accidentals. Clockwise C–G–D–A–E gives 0–4 sharps; counterclockwise C–F–B♭–E♭ gives 0–3 flats. With four sharps, count four steps clockwise from C to E.'),
         ] },
       G('keySignature', 5),
     ]),
@@ -392,6 +396,7 @@ export const BRANCHES = {
         steps: [
           t('小调：i、ii°、III、iv、v、VI、VII。', '短調：i・ii°・III・iv・v・VI・VII。', 'Minor: i, ii°, III, iv, v, VI, VII.'),
           t('把导音升高后，v 变成大三和弦 V，VII 变成减三和弦 vii°。听：A 小调 i – ii° – V – i。', '導音を上げると v は長三和音 V、VII は減三和音 vii° に。聴いて：A 短調 i – ii° – V – i。', 'With the raised leading tone, v becomes major V and VII becomes diminished vii°. Listen: A minor i – ii° – V – i.'),
+          t('罗马数字数根音是音阶第几级。大写是大三和弦，小写是小三和弦，° 表示减三和弦。例如 A 小调的 i 是 A–C–E，ii° 是 B–D–F；把 G 升成 G♯ 后，V 是 E–G♯–B，vii° 是 G♯–B–D。', 'ローマ数字は根音の音階上の度数を表します。大文字は長三和音、小文字は短三和音、° は減三和音。A 短調では i は A–C–E、ii° は B–D–F。G を G♯ に上げると V は E–G♯–B、vii° は G♯–B–D です。', 'Roman numerals name the scale degree of the chord root. Uppercase means major, lowercase minor, and ° diminished. In A minor, i is A–C–E and ii° B–D–F. Raising G to G♯ gives V = E–G♯–B and vii° = G♯–B–D.'),
         ] },
       { type: 'choice', ref: 'omt2e-roman-numerals',
         prompt: t('A 小调里升高导音后，vii° 是哪个和弦？', 'A 短調で導音を上げたときの vii° は？', 'In A minor with the raised leading tone, vii° is…'),
@@ -451,7 +456,7 @@ export const BRANCHES = {
       { type: 'guide', ref: 'omt-intervals', tool: { feature: 'ear' },
         title: t('先估宽窄', 'まず広さを見積もる', 'Estimate the width first'),
         steps: [
-          t('旋律音程是先后弹的两个音。先判断是"近"（二、三度）、"中"（四、五度）还是"远"（六、七、八度）。', '旋律音程は順に鳴る 2 音。まず「近い」（2・3 度）「中くらい」（4・5 度）「遠い」（6・7・8 度）を判断。', 'A melodic interval sounds its notes one after the other. Judge close (2nds, 3rds), middle (4ths, 5ths) or far (6ths–octave).'),
+          t('旋律音程是先后弹的两个音。先听远近，再用半音数核对：小／大二度 1／2、小／大三度 3／4、纯四度 5、三全音 6、纯五度 7、小／大六度 8／9、小／大七度 10／11、八度 12。三全音的两种拼写只靠听觉分不出来。', '旋律音程は順に鳴る 2 音です。半音数で確かめましょう。短／長 2 度 1／2、短／長 3 度 3／4、完全 4 度 5、トライトーン 6、完全 5 度 7、短／長 6 度 8／9、短／長 7 度 10／11、8 度 12。トライトーンのつづりは耳だけでは区別できません。', 'Melodic intervals sound one note after the other. Check by semitone count: minor/major second 1/2, third 3/4, perfect fourth 5, tritone 6, perfect fifth 7, minor/major sixth 8/9, seventh 10/11, octave 12. The two tritone spellings sound alike.'),
         ] },
       G('intervalEar', 5),
     ]),
@@ -469,6 +474,7 @@ export const BRANCHES = {
         steps: [
           t('两个音都在线上（或都在间里）：三度、五度、七度；一个在线一个在间：二度、四度、六度。', '2 音とも線上（か間）：3・5・7 度、片方が線で片方が間：2・4・6 度。', 'Both on lines (or both in spaces): 3rds, 5ths, 7ths; one line and one space: 2nds, 4ths, 6ths.'),
           t('再数半音决定大小：C–E 4 个半音是大三度，C–E♭ 3 个半音是小三度。', '半音を数えて種類を決める：C–E は半音 4 で長 3 度、C–E♭ は 3 で短 3 度。', 'Then count half steps for the quality: C–E has 4 (major third), C–E♭ has 3 (minor third).'),
+          t('常用对照（半音数）：小二 1、大二 2，小三 3、大三 4，纯四 5、纯五 7，小六 8、大六 9，小七 10、大七 11。相隔 6 个半音时，C–F♯ 按字母数为增四度，C–G♭ 为减五度。', '半音数の目安：短 2 度 1、長 2 度 2、短 3 度 3、長 3 度 4、完全 4 度 5、完全 5 度 7、短 6 度 8、長 6 度 9、短 7 度 10、長 7 度 11。半音 6 個の C–F♯ は増 4 度、C–G♭ は減 5 度です。', 'Semitone counts: minor/major second 1/2, minor/major third 3/4, perfect fourth/fifth 5/7, minor/major sixth 8/9, minor/major seventh 10/11. Both C–F♯ and C–G♭ span six semitones. Count the letters to get augmented fourth and diminished fifth respectively.'),
         ] },
       G('intervalName', 5),
     ]),
@@ -477,7 +483,7 @@ export const BRANCHES = {
         title: t('稳定的与需要解决的', '安定と解決を求めるもの', 'Stable versus needing resolution'),
         steps: [
           t('协和音程听起来稳定，不需要解决；不协和音程不稳定，想往别处去。这种分类会随时代和风格变化。', '協和音程は安定して解決を求めず、不協和音程は不安定で動きたがる。分類は時代や様式で変わる。', 'Consonances sound stable and need no resolution; dissonances are unstable and want to move. The categories shift with era and style.'),
-          t('对位里：纯一、五、八度是完全协和；三、六度是不完全协和；二、七度和增减音程是不协和。', '対位法では：完全 1・5・8 度は完全協和、3・6 度は不完全協和、2・7 度と増減音程は不協和。', 'In counterpoint: perfect unisons, fifths, octaves are perfect consonances; thirds and sixths imperfect; seconds, sevenths, augmented and diminished intervals dissonant.'),
+          t('在两声部对位里，纯一、五、八度是完全协和；大、小三度和六度是不完全协和；二、七度、增减音程，以及两声部间的纯四度都按不协和处理。', '2 声対位法では完全 1・5・8 度が完全協和、長短 3・6 度が不完全協和です。2・7 度、増減音程、2 声間の完全 4 度は不協和として扱います。', 'In two-part counterpoint, perfect unisons, fifths and octaves are perfect consonances. Major and minor thirds and sixths are imperfect consonances. Seconds, sevenths, augmented and diminished intervals, and the perfect fourth between the two voices are dissonant.'),
         ] },
       G('consonance', 4),
     ]),
@@ -490,6 +496,7 @@ export const BRANCHES = {
         steps: [
           t('增 = 比纯音程或大音程再大半音；减 = 比纯音程或小音程再小半音。', '増 = 完全か長より半音広い、減 = 完全か短より半音狭い。', 'Augmented = half a step wider than perfect or major; diminished = half a step narrower than perfect or minor.'),
           t('所以 C–F♯ 是增四度，C–G♭ 是减五度：声音一样，度数不同。', 'C–F♯ は増 4 度、C–G♭ は減 5 度：音は同じで度数が違う。', 'So C–F♯ is an augmented fourth and C–G♭ a diminished fifth: same sound, different size.'),
+          t('可先记纯四度 5、纯五度 7、大二度 2、大三度 4、大六度 9、大七度 11（单位都是半音）。大小音程里，同度数的小音程比大音程少一个半音。', '半音の数は完全 4 度が 5、完全 5 度が 7、長 2 度が 2、長 3 度が 4、長 6 度が 9、長 7 度が 11。同じ度数の短音程は長音程より半音一つ狭いです。', 'In semitones: perfect fourth 5, perfect fifth 7, major second 2, third 4, sixth 9, seventh 11. A minor interval is one semitone narrower than the major interval of the same number.'),
         ] },
       { type: 'choice', ref: 'omt2e-intervals',
         prompt: t('C 到 G♯ 是什么音程？', 'C から G♯ は？', 'C up to G♯ is…'),
@@ -513,6 +520,7 @@ export const BRANCHES = {
         steps: [
           t('同度到八度之间的叫单音程，超过八度的叫复音程。', '1 度〜8 度は単音程、それを超えると複音程。', 'Unison to octave are simple intervals; anything larger is compound.'),
           t('复音程 = 八度 + 单音程：九度 = 八度 + 二度，十度 = 八度 + 三度，十一度 = 八度 + 四度。', '複音程 = オクターヴ + 単音程：9 度 = 8 度 + 2 度、10 度 = 8 度 + 3 度、11 度 = 8 度 + 4 度。', 'Compound = octave + simple: a 9th = octave + 2nd, a 10th = octave + 3rd, an 11th = octave + 4th.'),
+          t('计算时，跨过一个八度就给度数加 7、半音数加 12，性质不变。大六度跨八度变成大十三度，C4 到 E5 是八度加大三度，也就是大十度。', '1 オクターヴ広げると度数に 7、半音数に 12 を足し、種類は変わりません。長 6 度は長 13 度に。C4 から E5 はオクターヴ＋長 3 度で長 10 度です。', 'Add seven to the interval number and twelve semitones for each added octave; the quality stays the same. A major sixth becomes a major thirteenth. C4 to E5 is an octave plus a major third: a major tenth.'),
         ] },
       { type: 'match', ref: 'omt2e-intervals',
         prompt: t('复音程 ↔ 八度加上', '複音程 ↔ オクターヴ + ', 'Compound ↔ octave plus'),
@@ -542,7 +550,7 @@ export const BRANCHES = {
         title: t('数线条，看关系', '線を数え、関係を見る', 'Count the lines, check how they relate'),
         steps: [
           t('只有一条线 → 单声部。几条线是同一旋律的变体 → 支声。', '線が 1 本 → モノフォニー。同じ旋律の変形が何本も → ヘテロフォニー。', 'One line → monophony. Several variants of one tune → heterophony.'),
-          t('几条线节奏一致、一起换和声 → 主调。几条线各有旋律和节奏 → 复调。', '線が同じリズムで和声を動かす → ホモフォニー。線ごとに旋律もリズムも違う → ポリフォニー。', 'Lines moving together through chords → homophony. Lines with their own melodies and rhythms → polyphony.'),
+          t('一条主要旋律加伴奏是主调，例如主唱配吉他。合唱同节奏换和弦也是主调。几条旋律各有独立走向时是复调。', '歌とギターのように主旋律と伴奏があればホモフォニーです。同じリズムで和音を変える合唱もその例。独立した旋律が重なればポリフォニーです。', 'A main melody with accompaniment, such as singer and guitar, is homophony. Voices moving through chords in the same rhythm are another example. Independent melodies create polyphony.'),
         ] },
       { type: 'choice', ref: 'omt2e-texture',
         prompt: t('一首歌：主唱唱旋律，吉他按和弦伴奏。最接近哪种织体？', '歌：ボーカルが旋律、ギターが和音で伴奏。どのテクスチュアに近い？', 'A song: a singer has the tune, a guitar strums chords. Which texture is closest?'),
@@ -610,7 +618,7 @@ export const BRANCHES = {
       { type: 'guide', ref: 'omt2e-texture',
         title: t('四个名字，两个问题', '4 つの名前、2 つの問い', 'Four names, two questions'),
         steps: [
-          t('问自己：有几条线？它们是同一旋律、一起走和声，还是各走各的？', '自問する：線は何本？同じ旋律か、一緒に和声を動かすか、別々か？', 'Ask: how many lines? Are they one tune, moving together, or independent?'),
+          t('先问有几条旋律，再问它们如何配合。大家齐唱同一条旋律且没有伴奏，仍是单声部。卡农唱的是同一旋律，但声部错开进入，同一时刻各自在旋律的不同位置，形成复调。', '旋律の本数と関係を考えます。無伴奏の斉唱はモノフォニー。カノンは同じ旋律でも入りがずれ、各声部が同時に異なる箇所を歌うのでポリフォニーです。', 'Count the melodies and ask how they interact. Unaccompanied unison singing is monophonic. In a canon, staggered entrances place the voices at different points in the same melody at once, creating polyphony.'),
         ] },
       { type: 'match', ref: 'omt2e-texture',
         prompt: t('织体 ↔ 关键词', 'テクスチュア ↔ キーワード', 'Texture ↔ keyword'),
@@ -634,8 +642,9 @@ export const BRANCHES = {
       { type: 'guide', ref: ['omt2e-compound-meter', 'wiki-metre'], visual: { kind: 'beats', groups: [3, 3] }, tool: { feature: 'rhythm' },
         title: t('6/8 不是"快的 3/4"', '6/8 は「速い 3/4」ではない', '6/8 is not “fast 3/4”'),
         steps: [
-          t('复拍子的每一拍分成三份：6/8 是两拍（每拍三个八分音符），9/8 三拍，12/8 四拍。拍号上面的数字数的是"分拍"，不是拍子。', '複合拍子は 1 拍を 3 つに分ける：6/8 は 2 拍（各 8 分音符 3 つ）、9/8 は 3 拍、12/8 は 4 拍。上の数字は拍ではなく分割を数える。', 'In compound meter each beat splits in three: 6/8 is two beats (three eighths each), 9/8 three, 12/8 four. The top number counts divisions, not beats.'),
-          t('3/4 是三拍、每拍分两份；6/8 是两拍、每拍分三份——音符总数一样，重音完全不同。复拍子常带"摇摆、舞蹈"的感觉，很多吉格舞、西西里舞曲用它。', '3/4 は 3 拍で各 2 分割、6/8 は 2 拍で各 3 分割：音符の数は同じでもアクセントが違う。複合拍子は舞曲らしく、ジーグやシチリアーナによく使われる。', '3/4 is three beats split in two; 6/8 is two beats split in three — same number of notes, different accents. Compound time feels lilting and dance-like, common in gigues and sicilianas.'),
+          t('单拍子的每拍分成两份。以 3/4 为例，上面的 3 数每小节的拍，下方的 4 代表四分音符为一拍。2/2 的一拍是二分音符，3/8 的一拍是八分音符。', '単純拍子は 1 拍を 2 つに分けます。3/4 の上の 3 は小節の拍数、下の 4 は 4 分音符が 1 拍という意味です。2/2 は 2 分音符、3/8 は 8 分音符が 1 拍です。', 'Simple meter splits each beat in two. In 3/4, the upper 3 counts beats in the bar and the lower 4 gives a quarter-note beat. In 2/2 the beat is a half note; in 3/8 it is an eighth.'),
+          t('复拍子的每拍分成三份。6/8 的 6 数每小节的分份，8 表示一份是八分音符。6 ÷ 3 = 2 拍，一拍是附点四分音符。9/8 有三拍，12/8 有四拍；6/4 每份是四分音符，一拍是附点二分音符。', '複合拍子は 1 拍を 3 つに分けます。6/8 の 6 は分割数、8 は 8 分音符を表し、6÷3 で付点 4 分音符が 2 拍です。9/8 は 3 拍、12/8 は 4 拍。6/4 は 4 分音符 3 個、つまり付点 2 分音符が 1 拍です。', 'Compound meter splits each beat in three. In 6/8, 6 counts the divisions and 8 means eighth notes: 6 ÷ 3 gives two dotted-quarter beats. 9/8 has three beats and 12/8 has four. The division in 6/4 is a quarter, so the beat is a dotted half.'),
+          t('同样六个八分音符，3/4 在第 1、3、5 个开始一拍（2＋2＋2），6/8 在第 1、4 个开始一拍（3＋3）。拍号描述分组，速度要另外看。', '同じ 8 分音符 6 個でも、3/4 は 1・3・5 個目、6/8 は 1・4 個目が拍の頭です。拍子記号は分け方を示し、テンポは別に決まります。', 'With six eighth notes, 3/4 starts beats on notes 1, 3 and 5 (2 + 2 + 2); 6/8 starts beats on 1 and 4 (3 + 3). The meter tells you the grouping; tempo is specified separately.'),
         ] },
       { type: 'choice', ref: 'omt2e-compound-meter', visual: { kind: 'beats', groups: [3, 3, 3] },
         prompt: t('9/8 每小节有几拍？', '9/8 は 1 小節何拍？', 'How many beats per bar in 9/8?'),
@@ -653,8 +662,9 @@ export const BRANCHES = {
       { type: 'guide', ref: ['omt2e-20c-rhythm', 'wiki-metre'], visual: { kind: 'beats', groups: [2, 2, 3] }, tool: { feature: 'rhythm' },
         title: t('长短不一的拍子', '長さの違う拍', 'Beats of unequal length'),
         steps: [
-          t('不对称拍子把一小节分成长短不等的组，脉搏变得"一长一短"。5 拍常分成 2+3 或 3+2，7/8 可以是 2+2+3 等。', '不均等な拍子は小節を長さの違うまとまりに分け、脈が「長・短」になる。5 拍はよく 2+3 か 3+2、7/8 は 2+2+3 など。', 'Asymmetrical meters divide the bar into unequal groups, giving a long–short pulse. Five often splits 2+3 or 3+2; 7/8 can be 2+2+3 and so on.'),
-          t('它也叫"混合拍子""复杂拍子"或"aksak"（土耳其语"跛行"）；巴尔干音乐里很常见，20 世纪的作曲家也用得越来越多。', '「混合拍子」「複雑な拍子」「アクサク」（トルコ語で「足を引きずる」）とも呼ばれ、バルカン音楽に多く、20 世紀の作曲家も多用した。', 'They are also called mixed or complex meters, or aksak (Turkish for “limping”); common in Balkan music and increasingly used by 20th-century composers.'),
+          t('不对称拍子的拍长不全相同。5/8 的 5 数八分音符，每小节可分成 2＋3 或 3＋2 两拍。7/8 可以分成 2＋2＋3 三拍，组的排列也可以换。', '不均等な拍子では拍の長さがそろいません。5/8 は 8 分音符 5 個を 2＋3 または 3＋2 の 2 拍に分けます。7/8 なら 2＋2＋3 の 3 拍など、順序も変えられます。', 'Asymmetrical meters have beats of unequal length. The five eighths of 5/8 can group into two beats as 2 + 3 or 3 + 2. In 7/8, three beats can group as 2 + 2 + 3, with other orders possible.'),
+          t('相似的长短拍组见于巴尔干音乐的 aksak 节奏，也见于二十世纪作曲家使用的不对称拍子。', '同じような長短の拍は、バルカンのアクサクや 20 世紀の不均等な拍子にも見られます。', 'Similar long and short beat patterns occur in Balkan aksak rhythms and in twentieth-century asymmetrical meters.'),
+          t('加法拍子用加法写出分组。把每组的八分音符相加就得到拍号上方的数：3＋3＋2 对应 8/8，2＋2＋2＋3 对应不对称分组的 9/8。常见复三拍子的 9/8 则是 3＋3＋3。', '加算拍子は分け方を足し算で表します。8 分音符を足すと拍子記号の上の数になります。3＋3＋2 は 8/8、2＋2＋2＋3 は不均等な 9/8。複合 3 拍子の 9/8 は 3＋3＋3 です。', 'Additive groupings show the beat lengths as a sum. Count eighths: 3 + 3 + 2 gives 8/8; 2 + 2 + 2 + 3 gives an asymmetric 9/8. Compound triple 9/8 instead groups 3 + 3 + 3.'),
         ] },
       G('additiveMeter', 4),
     ]),
@@ -664,6 +674,7 @@ export const BRANCHES = {
         steps: [
           t('变拍子：乐曲里不断更换拍号。斯特拉文斯基《春之祭》的结尾就是有名的例子（3/16、2/16、3/16……）。', '変拍子：曲の中で拍子が次々変わる。ストラヴィンスキー『春の祭典』の終わりが有名（3/16・2/16・3/16……）。', 'Changing meter switches time signatures throughout; the end of Stravinsky’s Rite of Spring is a famous example (3/16, 2/16, 3/16…).'),
           t('复合节拍（polymeter）：两种拍子同时进行。节拍转换（metric modulation）：用旧速度里的某个时值去对上新速度的时值，让速度变化变得平滑。', 'ポリメーター：2 つの拍子を同時に。メトリック・モジュレーション：古い速さのある音価を新しい速さの音価に合わせ、テンポの変化をなめらかにする。', 'Polymeter runs two meters at once. Metric modulation smooths a tempo change by matching a duration in the old tempo to one in the new.'),
+          t('无拍子指听不出反复的拍子分组，例如没有固定拍组的自由吟诵。若谱上写 3/4，但重音让你持续听成 6/8，谱上的是记谱拍子，耳朵听到的是感知拍子。', 'アメトリックとは、自由な朗唱のように反復する拍のまとまりが感じられないことです。譜面が 3/4 でもアクセントで 6/8 に聴こえるなら、前者は記譜上の拍子、後者は知覚される拍子です。', 'Ametric music lacks a recurring beat grouping, as in freely timed recitation. If the score shows 3/4 but recurring accents make you hear 6/8, those are the notated and perceived meters respectively.'),
         ] },
       { type: 'match', ref: 'omt2e-20c-rhythm',
         prompt: t('术语 ↔ 意思', '用語 ↔ 意味', 'Term ↔ meaning'),
@@ -674,7 +685,7 @@ export const BRANCHES = {
         prompt: t('《春之祭》结尾连续出现 3/16、2/16、3/16……这叫？', '『春の祭典』の終わりで 3/16・2/16・3/16……と続くのは？', 'The Rite of Spring ends with 3/16, 2/16, 3/16… This is…'),
         options: [t('变拍子', '変拍子', 'changing meter'), t('复拍子', '複合拍子', 'compound meter'), t('切分', 'シンコペーション', 'syncopation')], answer: 0,
         hint: t('拍号一直在换。', '拍子が変わり続ける。', 'The time signature keeps changing.'),
-        explain: t('不断更换拍号 = 变拍子（也叫混合拍子）。', '拍子を変え続ける = 変拍子（混合拍子とも）。', 'Constantly switching signatures = changing (mixed) meter.') },
+        explain: t('不断更换拍号 = 变拍子。', '拍子を変え続ける = 変拍子。', 'Constantly switching signatures = changing meter.') },
       { type: 'choice', ref: 'omt2e-20c-rhythm',
         prompt: t('谱面写的拍子和听众感觉到的拍子不一样，这种情况叫？', '書かれた拍子と聴こえる拍子が違うのは？', 'When the notated meter differs from what listeners feel, it is a question of…'),
         options: [t('感知拍子与记谱拍子', '知覚される拍子と記譜上の拍子', 'perceived versus notated meter'), t('复合节拍', 'ポリメーター', 'polymeter'), t('节拍转换', 'メトリック・モジュレーション', 'metric modulation')], answer: 0,
@@ -685,7 +696,7 @@ export const BRANCHES = {
       { type: 'guide', ref: ['omt2e-simple-meter', 'omt2e-compound-meter'], tool: { feature: 'rhythm' },
         title: t('两个问题定拍子', '2 つの質問で拍子が決まる', 'Two questions decide a meter'),
         steps: [
-          t('每拍分两份 → 单拍子；分三份 → 复拍子。每小节两拍 → 二拍子；三拍 → 三拍子；四拍 → 四拍子。其他分法按"加法"来看。', '1 拍を 2 つ → 単純、3 つ → 複合。1 小節 2 拍 → 2 拍子、3 拍 → 3 拍子、4 拍 → 4 拍子。それ以外は「加算」で考える。', 'Beat in two → simple; in three → compound. Two beats per bar → duple, three → triple, four → quadruple. Anything else is additive.'),
+          t('每拍分两份 → 单拍子；分三份 → 复拍子。每小节两拍 → 二拍子；三拍 → 三拍子；四拍 → 四拍子。遇到长短不等的拍组，再看 2＋3 之类的加法分组。', '1 拍を 2 つ → 単純、3 つ → 複合。1 小節 2 拍 → 2 拍子、3 拍 → 3 拍子、4 拍 → 4 拍子。長さが異なる拍は 2＋3 などの加算で考えます。', 'Beat in two → simple; in three → compound. Two beats per bar → duple, three → triple, four → quadruple. For unequal beats, use an additive grouping such as 2 + 3.'),
         ] },
       G('meterClass', 3), G('additiveMeter', 2),
     ]),

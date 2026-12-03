@@ -74,20 +74,20 @@ export function clarifyQuestion(card, topic = '') {
   const p = zh(prompt), extra = [];
   const add = key => extra.push(notes[key]);
   if (/[A-G][♯♭#b𝄪𝄫]?\s*(?:到|–|—|→|至)\s*[A-G][♯♭#b𝄪𝄫]?/u.test(p)
-      && /几度|音程|半音/.test(p) && !/[A-G][♯♭#b𝄪𝄫]?\d|上行|下行|转位|倒影|移调/.test(p)) add('interval');
+      && /几度|音程|半音/.test(p) && !/[A-G][♯♭#b𝄪𝄫]?\d|上行|下行|转位|倒影|移调|半音线/.test(p)) add('interval');
   if (card.type === 'choice' && !/键盘|同音|声音|听：/.test(p)) {
     const pc = notePc(card.options?.[card.answer]);
     if (pc !== null && card.options.some((o, i) => i !== card.answer && notePc(o) === pc) && !/拼写|字母|写成二度/.test(p)) add('spelling');
   }
   if (/(?:6|9|12)\/8/.test(p) && /几拍|几个拍|多少拍|每小节有|主拍|大拍/.test(p) && !/附点|细分|八分/.test(p)) add('compound');
   if (/sol|me|le|te/.test(p) && /唱名|第几级|小调.*(?:六|七|三)|六.*七.*唱/.test(p)) add('solfege');
-  if ((/旋律小调/.test(p) || card.type === 'match' && /^(?:minor|B1-4)/.test(topic) && /旋律小调/.test(JSON.stringify(card.pairs))) && !/爵士|古典|上行|下行/.test(p)) add(/jazz|B4-|bebop|chordscale/.test(topic) ? 'jazzMinor' : 'classicalMinor');
+  if ((/旋律小调/.test(p) || card.type === 'match' && /^(?:minor|B1-4)/.test(topic) && /旋律小调/.test(JSON.stringify(card.pairs))) && !/爵士|古典|上行|下行/.test(p)) add(/jazz|B4-|bebop|chordscale|melodicminor|harmonicminor|morescales|lcc|color/.test(topic) ? 'jazzMinor' : 'classicalMinor');
   if (/重复|间距|平行|交叉|音域|导音|排列/.test(p) && /^(?:voicing|voiceleading|fourpart|B2-4)/.test(topic)) add('satb');
   if (/协和|不协和|纯四度|平行|允许|禁止/.test(p) && /species|counterpoint|B3-4/.test(topic)) add('species');
   if (/明亮|最["“”]?亮|最["“”]?暗|明暗|亮到暗/.test(p) && /调式|Lydian|Locrian/.test(p)) add('brightness');
   if (/五声/.test(p) && /和声|半音|步长|2–2–3|2-2-3/.test(p) && !/宫|大调|无半音/.test(p)) add('pentatonic');
   if (/五音|五度/.test(p) && /省略|省掉|不弹|省去/.test(p) && !/纯五|未变化|♭5|♯5/.test(p)) add('fifth');
-  if (/极限|limit/.test(p) && /\d+\s*[/:]\s*\d+/.test(p) && !/最低|最大质数|奇数部分/.test(p)) add('minimumLimit');
+  if (/属于.*(?:极限|limit)|(?:哪个|什么)(?:质数)?极限|属于几限/.test(p) && /\d+\s*[/:]\s*\d+/.test(p) && !/最低|最大质数|奇数部分/.test(p)) add('minimumLimit');
   if (/全音|八音|六音|减音阶/.test(p) && /几种|多少种|只有.*种|几个.*集合|多少.*移位/.test(p)) add('collection');
   if (/音列|十二音|序列/.test(p) && /多少种|多少.*形式|几种.*形式/.test(p)) add('row');
   if (/thaat|タート/.test(p) && /同音|调式|西方/.test(p)) add('westernModel');

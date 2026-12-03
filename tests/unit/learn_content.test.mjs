@@ -6,6 +6,8 @@ import { REFERENCES } from '../../src/references.js';
 import { GENERATORS } from '../../src/learn_generators.js';
 import { TOURS } from '../../src/learn_tours.js';
 import { MORE_TOURS } from '../../src/learn_tours_more.js';
+import { LESSON_NOTES } from '../../src/learn_lesson_notes.js';
+import { questionOrder } from '../../src/learn_engine.js';
 
 // 图示部件校验需要一个最小的 DOM（只用到创建元素、设属性、挂子节点）
 function fakeElement(tag) {
@@ -32,6 +34,45 @@ const isText = (v) => typeof v === 'string' ? v.length > 0 : LANGS.every((l) => 
 const refsOf = (card) => [].concat(card.ref ?? []);
 const sectionText = (section) => readFileSync(new URL(`../../src/learn_units_${section}.js`, import.meta.url), 'utf8');
 const branchText = (section) => readFileSync(new URL(`../../src/learn_branches_${section}.js`, import.meta.url), 'utf8');
+
+test('Side-A prerequisite explanations stay in trilingual guides ahead of every associated question group', () => {
+  const levels = new Map([...UNITS, ...SIDES].flatMap((unit) => [
+    [unit.id, unit],
+    ...unit.branch.map((level, index) => [`${unit.id}:${index + 1}`, level]),
+  ]));
+  for (const [key, notes] of Object.entries(LESSON_NOTES)) {
+    const { cards } = levels.get(key);
+    const first = cards[questionOrder(cards, () => 0.5)[0]];
+    assert.equal(first.type, 'guide', key);
+    for (const step of notes) assert.ok(LANGS.every((lang) => step[lang]?.trim()), key);
+    if (first.beginner) {
+      for (const lang of LANGS) assert.ok(first.steps.at(-1)[lang].endsWith(notes.map((note) => note[lang]).join(' ')), key);
+      assert.ok(first.stepDemos.at(-1), key);
+    } else {
+      assert.deepEqual(first.steps.slice(-notes.length), notes, key);
+      if (first.stepDemos) assert.deepEqual(first.stepDemos.slice(-notes.length), notes.map(() => null), key);
+    }
+    if (first.tour) assert.equal(first.tour.length, first.steps.length, key);
+    if (first.stepDemos) assert.equal(first.stepDemos.length, first.steps.length, key);
+  }
+  for (const [key, expected] of Object.entries({
+    triads: 'C E♭ G♭',
+    nonchord: '反向级进',
+    jazz: 'D Dorian',
+    thaat: 'Bhairav ♭2 ♭6',
+    'spectralharmony:3': '150 Hz',
+    'symbols2:3': 'C7sus4 = C F G B♭',
+  })) assert.ok(levels.get(key).cards[0].steps.some((step) => step.zh.includes(expected)), key);
+  assert.ok(LANGS.every((lang) => levels.get('world:1').cards[0].steps.some((step) => step[lang].includes('C D E½♭ F G'))));
+});
+
+test('jazz question clarifications preserve the lesson context and ask for the whole triplet', () => {
+  const cards = (id, slot) => [...UNITS, ...SIDES].find((unit) => unit.id === id).branch[slot - 1].cards;
+  assert.match(cards('swing', 1).find((card) => card.prompt?.en.includes('triplet sixteenths')).prompt.en, /full group of three/);
+  assert.match(cards('lcc', 2).find((card) => card.prompt?.zh.includes('第几个调式')).prompt.zh, /爵士旋律小调/);
+  assert.doesNotMatch(cards('turnarounds', 3).find((card) => card.prompt?.zh.includes('半音线')).prompt.zh, /向上|八度以内/);
+  assert.doesNotMatch(cards('microharmony', 3).find((card) => card.prompt?.zh.includes('11/6')).prompt.zh, /最低极限/);
+});
 
 test('curriculum prerequisites precede dependent main lessons and cluster related subjects', () => {
   const ids = UNITS.map((u) => u.id);

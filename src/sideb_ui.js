@@ -23,6 +23,7 @@ import { playFeedbackSound } from './learn_sfx.js?v=20261011-snd2';
 import { sidebWorksheet, openWorksheet } from './sideb_print.js?v=20261011-dual1';
 import { certificate, awardCert, loadCerts, graduationShow } from './sideb_cert.js?v=20261009-audio1';
 import { referenceById } from './references.js';
+import { lastMapLevel, rememberMapLevel, scrollToMapNode } from './learn_map_position.js';
 import { UNITS, SIDES } from './learn_content.js?v=20261010-talk1';
 
 const TEXT = {
@@ -200,20 +201,40 @@ export function mountSideB(root, { playChord, stopAudio = () => {}, onFlipBack, 
   const reducedMotion = () => Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
   let pageIndex = -1;
 
-  function renderMap() {
+  function lastLevel(progress = progressView()) {
+    const completed = Object.keys(progress.units).reverse().filter((key) => progress.units[key].done).flatMap((key) => {
+      if (key.startsWith('bx:')) return [key.slice(3) + 'x'];
+      return key.startsWith('b:') ? [key.slice(2)] : [];
+    });
+    return [lastMapLevel('b'), loadBResume()?.levelId, ...completed].map((id) => lookupLevel(id)).find(isPlayable);
+  }
+
+  function scrollToLevel(lv) {
+    if (!lv) return;
+    const id = lv.base || lv.id;
+    const node = [...root.querySelectorAll('.sideb-page:not(.is-leaving) [data-sideb-level]')].find((item) => item.dataset.sidebLevel === id);
+    scrollToMapNode(node);
+  }
+
+  function restoreMapPosition() {
+    if (!root.querySelector('.sideb-book')) return;
+    renderMap();
+  }
+
+  function renderMap(focus) {
     redraw = renderMap;
     stopAll();
     level = null; session = null;
     root.replaceChildren();
     const progress = progressView();
+    const destination = focus || lastLevel(progress);
     const shell = el('div', 'sideb');
     if (debugOn()) shell.appendChild(debugPanel());
-    // 默认翻到：上次看的那页；没有记录时，有没做完的关卡就翻到那一章，否则封面
-    if (pageIndex < 0) {
-      const saved = readPage();
-      const record = loadBResume();
-      pageIndex = saved >= 0 ? saved : record?.levelId && lookupLevel(record.levelId) ? Math.max(0, PAGES.indexOf(lookupLevel(record.levelId).chapter || 'goal')) : 0;
-    }
+    // 有学习记录就先找到关卡所在的页；还没开过关卡时沿用上次翻到的页。
+    const destinationPage = destination ? PAGES.indexOf(destination.chapter || 'goal') : -1;
+    if (destinationPage >= 0) pageIndex = destinationPage;
+    else if (pageIndex < 0) pageIndex = Math.max(0, readPage());
+    if (focus && destinationPage >= 0) writePage(destinationPage);
     const book = el('div', 'sideb-book');
     book.setAttribute('role', 'region');
     book.setAttribute('aria-label', t.title);
@@ -255,6 +276,7 @@ export function mountSideB(root, { playChord, stopAudio = () => {}, onFlipBack, 
     root.appendChild(shell);
     stage.appendChild(buildPage(pageIndex, progress));
     markTabs(tabs);
+    scrollToLevel(destination);
 
     function markTabs(list) {
       list.querySelectorAll('.sideb-tab').forEach((tab, i) => {
@@ -366,6 +388,7 @@ export function mountSideB(root, { playChord, stopAudio = () => {}, onFlipBack, 
     const exam = lookupLevel(id);
     const kind = id.startsWith('TX-') ? 'TX' : id.startsWith('T-') ? 'T' : id;
     const card = el('div', `sideb-exam is-${kind.toLowerCase()}`);
+    card.dataset.sidebLevel = id;
     const state = progress.units[bKey(id)];
     card.append(el('strong', 'sideb-exam-title', t[`exam${kind}`]), el('p', 'sideb-rule', rule));
     if (!exam) { card.appendChild(el('p', 'sideb-rule', t.examNoContent)); card.classList.add('is-locked'); return card; }
@@ -386,6 +409,7 @@ export function mountSideB(root, { playChord, stopAudio = () => {}, onFlipBack, 
   }
   function levelNode(lv, progress) {
     const item = el('li', 'sideb-track');
+    item.dataset.sidebLevel = lv.id;
     const state = progress.units[bKey(lv.id)];
     const ready = isPlayable(lv);
     const open = levelOpen(lv);
@@ -492,6 +516,7 @@ export function mountSideB(root, { playChord, stopAudio = () => {}, onFlipBack, 
         saveProgress(p);
         ['jc-sideb-labs', 'jc-sideb-skills', 'jc-sideb-breakthroughs'].forEach((k) => { try { globalThis.localStorage?.removeItem(k); } catch (_) { /* ignore */ } });
         forget();
+        rememberMapLevel('b', null);
         renderMap();
       }),
       btn('learn-debug-btn', dt.clearBreaks, () => { try { globalThis.localStorage?.removeItem('jc-sideb-breakthroughs'); } catch (_) { /* ignore */ } renderMap(); }),
@@ -541,6 +566,7 @@ export function mountSideB(root, { playChord, stopAudio = () => {}, onFlipBack, 
   function startLevel(id, { fromChallenge = false, attempt = 0 } = {}) {
     level = lookupLevel(id);
     if (!isPlayable(level)) { renderMap(); return; }
+    rememberMapLevel('b', id);
     lvl = levelForAttempt(level, attempt);
     const sections = levelSections(lvl);
     const seen = progressView().units[bKey(id)]?.seen || [];
@@ -574,7 +600,7 @@ export function mountSideB(root, { playChord, stopAudio = () => {}, onFlipBack, 
   const notify = () => globalThis.window?.dispatchEvent?.(new globalThis.window.CustomEvent('learn-resume-change'));
   /** 记下这一关的进度：顶栏按钮的提示要写出是哪一关、停在哪一段（实操 / 挑战 / 结算……） */
   function persist() {
-    if (!level || !session) return;
+    if (!level || !session || session.result?.summary?.passed) return;
     const sections = lvl ? levelSections(lvl) : [];
     const part = session.result ? TEXT_ALL.result : session.recovery ? TEXT_ALL.recovery : TEXT_ALL.sections[sections[session.section]] || TEXT_ALL.sections.challenge;
     saveBResume({ levelId: level.id, code: codeOf(level), title: level.title, part, session });
@@ -585,6 +611,7 @@ export function mountSideB(root, { playChord, stopAudio = () => {}, onFlipBack, 
     const record = loadBResume();
     if (!record?.levelId || !lookupLevel(record.levelId) || !isPlayable(lookupLevel(record.levelId))) { forget(); renderMap(); return false; }
     level = lookupLevel(record.levelId);
+    rememberMapLevel('b', level.id);
     session = record.session;
     session.breakthroughs ||= [];
     lvl = levelForAttempt(level, session.attempt || 0);
@@ -617,7 +644,7 @@ export function mountSideB(root, { playChord, stopAudio = () => {}, onFlipBack, 
     root.replaceChildren();
     const shell = el('div', `sideb-player ${toneOf(level.chapter)}`);
     const top = el('div', 'sideb-player-top');
-    top.append(btn('learn-btn ghost sideb-exit', t.exit, () => { persist(); renderMap(); }), el('span', 'sideb-player-code', codeOf(level)), el('span', 'sideb-player-title', tx(level.title)));
+    top.append(btn('learn-btn ghost sideb-exit', t.exit, () => { captureNodeDraft?.(); persist(); renderMap(); }), el('span', 'sideb-player-code', codeOf(level)), el('span', 'sideb-player-title', tx(level.title)));
     const tools = levelTools(level);
     if (tools.length && openTool) { const box = el('span', 'sideb-player-tools'); tools.slice(0, 3).forEach((tool) => box.appendChild(toolChip(tool, toolName(tool.feature)))); box.setAttribute('aria-label', t.tools); top.appendChild(box); }
     const strip = el('ol', 'sideb-strip');
@@ -1261,12 +1288,9 @@ export function mountSideB(root, { playChord, stopAudio = () => {}, onFlipBack, 
   renderMap();
   /** 翻到某一关所在的那一页（不直接开始；A 面"B 面新开放"卡片用） */
   const showLevel = (id) => {
-    const lv = lookupLevel(id);
-    const page = lv?.chapter ? PAGES.indexOf(lv.chapter) : -1;
-    if (page >= 0) { pageIndex = page; writePage(page); }
-    renderMap();
+    renderMap(lookupLevel(id));
   };
-  return { renderMap, showLevel, refresh: () => redraw(), openLevel: (id) => {
+  return { renderMap, showLevel, restoreMapPosition, refresh: () => redraw(), openLevel: (id) => {
     if (loadBResume()?.levelId === id) return resume();
     return lookupLevel(id) && levelOpen(lookupLevel(id)) ? startLevel(id) : renderMap();
   }, resume, labReturn, stop: stopAll, get session() { return session; } };
