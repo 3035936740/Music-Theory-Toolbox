@@ -73,9 +73,9 @@ npx serve .
 
 Over **HTTPS** or **localhost**, the web manifest and `sw.js` enable installation and offline use. The worker precaches the app shell and saves successfully fetched assets as you use the toolbox. It revalidates audio and images while online, including files updated at the same URL, and serves cached copies if the network fails. An uncached resource returns HTTP 503 offline. Open the tools you need while connected after the worker takes control so their modules and media are available offline.
 
-Bump `CACHE_VERSION` in `sw.js` when deploying changes to the offline shell or assets. Cache names include the deployment scope. Activation carries previously fetched resources forward as offline fallbacks, then removes earlier caches for that scope and the original `jc-toolbox-v1` cache. Learning progress and settings live in `localStorage`, independently of service worker caches. LAN HTTP addresses and `file://` run without service worker support.
+For a release, bump `CACHE_VERSION` in `sw.js` and run `node scripts/sync-offline-release.mjs` after editing the app. Deploy the generated `offline-release.js` with the app. The worker verifies the HTML, styles, and JavaScript modules for both sides before taking control, and serves that snapshot for controlled navigations. Activation preserves previously fetched resources as offline fallbacks and removes earlier caches for the same scope. Learning progress and settings live in `localStorage`. LAN HTTP addresses and `file://` run without service worker support.
 
-Serve JavaScript modules with a JavaScript MIME type such as `text/javascript`. Return HTTP 404 for missing static assets so an HTML route fallback cannot look like a successful script response. The worker checks module response types before caching them. If a module returns successful HTML, the worker retries once bypassing the browser cache and can fall back to a valid cached copy.
+Publish the HTML, worker, and static files together, ideally with an atomic release switch. If uploads are sequential, upload the assets and manifest first, followed by the HTML and worker. Serve JavaScript with a JavaScript MIME type such as `text/javascript`, and return HTTP 404 for missing static assets. The worker checks module responses before caching them. If a runtime module request returns successful HTML, the worker retries once bypassing the browser cache and can fall back to a valid cached copy.
 
 ### Audio and exports
 
@@ -87,6 +87,8 @@ Serve JavaScript modules with a JavaScript MIME type such as `text/javascript`. 
 ### Testing
 
 `npm test` runs the logic tests (Node 18+, no dependencies). To run the Chromium integration tests, start a static server, set `JAZZ_COMPASS_URL` to its base URL, and set `JAZZ_COMPASS_PLAYWRIGHT` and `JAZZ_COMPASS_BROWSER` to a Playwright module and Chromium executable. Then run `node --test tests/browser/*.browser.test.mjs`.
+
+For the v5 upgrade test, set `JAZZ_COMPASS_V5_DIR` to a checkout or extract of commit `629207f`. The test serves that release under a subpath before switching to the working tree.
 
 Theory Quest remembers the last lesson or exam on each side. Exiting to the map or reopening it scrolls to that entry. Side-B also opens the matching chapter of the score book. An unfinished lesson keeps its current card and answer draft.
 

@@ -276,6 +276,60 @@ test('B-side module failure keeps the map usable and reload can recover without 
   } finally { await browser.close(); }
 });
 
+test('leaving during a slow Side-B import cancels that flip and allows a new one', options, async () => {
+  const browser = await require(pw).chromium.launch({ executablePath: chrome });
+  try {
+    const { page } = await setup(browser);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    let requested, release;
+    const fetching = new Promise((resolve) => { requested = resolve; });
+    const delayed = new Promise((resolve) => { release = resolve; });
+    const route = /\/src\/sideb_ui\.js(?:\?|$)/;
+    await page.route(route, async (request) => {
+      requested();
+      await delayed;
+      await request.continue();
+    });
+    await page.goto(`${base}#learn`);
+    const root = rootOf(page);
+    const entry = root.locator('.sideb-entry');
+    await entry.click();
+    await fetching;
+    assert.equal(await entry.isDisabled(), true);
+    await page.locator('#tab-chord').click();
+    await page.locator('#panel-chord').waitFor();
+    assert.equal(await entry.isEnabled(), true);
+    const response = page.waitForResponse(route);
+    release();
+    await response;
+    // Wait for the same module graph to evaluate, then return to the map.
+    await page.evaluate((url) => import(url).then(() => {}), (await response).url());
+    assert.equal(await root.locator('.sideb-book').count(), 0);
+    await page.locator('#tab-learn').click();
+    await entry.click();
+    await root.locator('.sideb-book').waitFor();
+    await root.locator('.sideb-to-a').first().click();
+    await root.locator('.learn-hero').waitFor();
+    await page.waitForFunction(() => !document.querySelector('#panel-learn-body .learn').inert);
+    assert.equal(await root.locator('.learn').evaluate((node) => node.inert), false);
+  } finally { await browser.close(); }
+});
+
+test('the first-load screen offers reload when the entry module returns HTML', options, async () => {
+  const browser = await require(pw).chromium.launch({ executablePath: chrome });
+  try {
+    const { page } = await setup(browser);
+    const entry = /\/src\/script\.js(?:\?|$)/;
+    await page.route(entry, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html>' }));
+    await page.goto(`${base}#learn`);
+    const reload = page.locator('#page-loading').getByRole('button', { name: 'Reload page' });
+    await reload.waitFor();
+    await page.unroute(entry);
+    await reload.click();
+    await rootOf(page).locator('.learn-hero').waitFor();
+  } finally { await browser.close(); }
+});
+
 test('A and B maps locate unfinished and completed lessons independently after exit, flip and reload', options, async () => {
   const browser = await require(pw).chromium.launch({ executablePath: chrome });
   try {

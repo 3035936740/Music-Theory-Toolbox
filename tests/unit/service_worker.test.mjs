@@ -2,10 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { createHash, webcrypto } from 'node:crypto';
+import { offlineReleaseSource } from '../../scripts/sync-offline-release.mjs';
 
 const worker = readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
 const scope = 'https://example.test/toolbox/';
 const urlOf = (path) => new URL(path, scope).href;
+
+test('the release manifest matches the current entry, module graph and styles', () => {
+  const manifest = readFileSync(new URL('../../offline-release.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(manifest, offlineReleaseSource(), 'run node scripts/sync-offline-release.mjs');
+  for (const module of ['script', 'learn_ui', 'sideb_ui', 'sideb_exam_tasks']) assert.ok(manifest.includes(`src/${module}.js?v=`));
+});
 
 function harness() {
   const handlers = new Map();
@@ -42,7 +50,13 @@ function harness() {
   };
   const self = { registration: { scope }, clients: { claim: async () => {} }, skipWaiting: async () => {},
     addEventListener: (type, handler) => handlers.set(type, handler) };
-  const start = (source = worker) => runInNewContext(source, { self, caches, Request, Response, URL, fetch: network });
+  const start = (source = worker) => {
+    const manifest = [...files].filter(([path]) => ['index.html', 'manifest.webmanifest', 'icon.svg'].includes(path))
+      .map(([path, body]) => [path, createHash('sha256').update(body).digest('hex')]);
+    const context = { self, caches, Request, Response, URL, fetch: network, crypto: webcrypto, TextDecoder, TextEncoder };
+    context.importScripts = () => runInNewContext(`const OFFLINE_RELEASE = ${JSON.stringify(manifest)};`, context);
+    runInNewContext(source, context);
+  };
   const dispatch = (type, request) => {
     const pending = [];
     let response;

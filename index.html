@@ -8,7 +8,7 @@
         try { document.documentElement.dataset.theme = localStorage.getItem('jazz-compass-theme') || 'light'; }
         catch { document.documentElement.dataset.theme = 'light'; }
     </script>
-    <script type="module" src="./src/script.js?v=20261203-load"></script>
+    <script id="app-entry" type="module" src="./src/script.js?v=20261203-load"></script>
     <title>Music Theory Toolbox</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -35,10 +35,25 @@
             var lang = 'en';
             try { lang = localStorage.getItem('jc-lang') || ''; } catch (e) { lang = ''; }
             if (!/^(zh|ja|en)$/.test(lang)) { var nav = (navigator.language || 'en').toLowerCase(); lang = nav.indexOf('zh') === 0 ? 'zh' : nav.indexOf('ja') === 0 ? 'ja' : 'en'; }
-            var text = { zh: ['正在加载…', '网速较慢，还在加载，请稍候…'], ja: ['読み込み中…', '回線が遅いようです。もう少しお待ちください…'], en: ['Loading…', 'Still loading on a slow connection — hang on…'] }[lang];
+            var text = {
+                zh: ['正在加载…', '网速较慢，还在加载，请稍候…', '工具箱暂时无法加载。', '重新加载页面'],
+                ja: ['読み込み中…', '回線が遅いようです。もう少しお待ちください…', 'ツールボックスを読み込めませんでした。', 'ページを再読み込み'],
+                en: ['Loading…', 'Still loading on a slow connection — hang on…', 'The toolbox couldn’t load.', 'Reload page']
+            }[lang];
             var label = document.getElementById('page-loading-text');
             label.textContent = text[0];
-            setTimeout(function () { if (document.getElementById('page-loading')) label.textContent = text[1]; }, 8000);
+            var hint = setTimeout(function () { if (label.isConnected) label.textContent = text[1]; }, 8000);
+            document.getElementById('app-entry').addEventListener('error', function () {
+                clearTimeout(hint);
+                label.textContent = text[2];
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = text[3];
+                button.addEventListener('click', function () { location.reload(); });
+                label.previousElementSibling.hidden = true;
+                label.after(button);
+                button.focus();
+            }, { once: true });
         })();
     </script>
     <div class="app">

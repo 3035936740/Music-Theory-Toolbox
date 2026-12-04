@@ -198,7 +198,7 @@ export function initAppShell({ stopAllPlayback, navButtons, noteName, reverseFor
   // Service worker 只能在安全上下文（https 或 localhost）注册；通过局域网 IP 或 file:// 打开时自动跳过
   if ("serviceWorker" in navigator && window.isSecureContext && location.protocol !== "file:") {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch((error) => console.warn("Service worker registration failed", error));
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch((error) => console.warn("Service worker registration failed", error));
     });
   }
 
